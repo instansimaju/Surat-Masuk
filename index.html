@@ -1651,17 +1651,7 @@ return String(v ?? '').replace(/[&<>"']/g, c => ({
 }[c]));
 }
 function kopSurat() {
-return '<div style="display:flex;align-items:center;gap:15px">' +
-'<img src="img.png.png" style="width:75px;height:75px;object-fit:contain">' +
-'<div style="flex:1;text-align:center">' +
-'<div style="font-size:17px;font-weight:bold">KEMENTERIAN AGAMA REPUBLIK INDONESIA</div>' +
-'<div style="font-size:15px;font-weight:bold">KANTOR URUSAN AGAMA KECAMATAN JATINUNGGAL</div>' +
-'<div style="font-size:13px">Jl. Raya Wado - Kirisik Jatinunggal - Sumedang</div>' +
-'</div>' +
-'<div style="width:75px"></div>' +
-'</div>' +
-'<hr style="border:0;border-top:3px solid #111;margin:10px 0 2px">' +
-'<hr style="border:0;border-top:1px solid #111;margin:0 0 20px">';
+return '';
 }
 function printLetter(id) {
 let x = letters.find(y => y.id === id);
@@ -1675,25 +1665,29 @@ return;
 }
 let foto = '';
 if (x.photo && x.photo.startsWith('data:')) {
-foto = '<p><b>Foto lampiran:</b></p><img src="' + x.photo + '" style="max-width:100%;max-height:500px;object-fit:contain">';
+foto = '<div style="text-align:center;margin-top:20px"><img src="' + x.photo + '" style="display:block;margin:0 auto;max-width:100%;width:100%;max-height:650px;object-fit:contain"></div>';
+}
+let keterangan = '';
+if (x.summary && x.summary.trim()) {
+keterangan = '<div style="text-align:center;margin-top:20px">' + escapeHTML(x.summary) + '</div>';
 }
 w.document.write('<!doctype html>');
 w.document.write('<html lang="id">');
 w.document.write('<head>');
 w.document.write('<meta charset="utf-8">');
 w.document.write('<title>Surat Keluar ' + escapeHTML(x.number) + '</title>');
-w.document.write('<style>body{font-family:Arial,sans-serif;margin:25px;color:#111;line-height:1.6}table{border-collapse:collapse}td{padding:4px 8px 4px 0;vertical-align:top}@media print{body{margin:10mm}}</style>');
+w.document.write('<style>body{font-family:Arial,sans-serif;margin:25px;color:#111;line-height:1.6}.empat{display:grid;grid-template-columns:1fr 1fr;gap:8px 30px}@media print{body{margin:10mm}}</style>');
 w.document.write('</head>');
 w.document.write('<body>');
 w.document.write(kopSurat());
 w.document.write('<h3 style="text-align:center">SURAT KELUAR</h3>');
-w.document.write('<table>');
-w.document.write('<tr><td><b>Nomor surat</b></td><td>:</td><td>' + escapeHTML(x.number) + '</td></tr>');
-w.document.write('<tr><td><b>Tanggal</b></td><td>:</td><td>' + escapeHTML(x.date) + '</td></tr>');
-w.document.write('<tr><td><b>Tujuan</b></td><td>:</td><td>' + escapeHTML(x.recipient) + '</td></tr>');
-w.document.write('<tr><td><b>Perihal</b></td><td>:</td><td>' + escapeHTML(x.subject) + '</td></tr>');
-w.document.write('</table>');
-w.document.write('<p>' + escapeHTML(x.summary || '-') + '</p>');
+w.document.write('<div class="empat">');
+w.document.write('<div><b>Nomor surat</b> : ' + escapeHTML(x.number) + '</div>');
+w.document.write('<div><b>Tanggal</b> : ' + escapeHTML(x.date) + '</div>');
+w.document.write('<div><b>Tujuan</b> : ' + escapeHTML(x.recipient) + '</div>');
+w.document.write('<div><b>Perihal</b> : ' + escapeHTML(x.subject) + '</div>');
+w.document.write('</div>');
+w.document.write(keterangan);
 w.document.write(foto);
 w.document.write('<div style="margin-top:50px;text-align:right">Penandatangan,<br><br><br><b>' + escapeHTML(x.signer || '-') + '</b></div>');
 w.document.write('<script>window.onload=function(){window.print()};<\/script>');
@@ -1713,25 +1707,29 @@ return;
 }
 let foto = '';
 if (x.photo && x.photo.startsWith('data:')) {
-foto = '<p><b>Foto lampiran:</b></p><img src="' + x.photo + '" style="max-width:100%;max-height:500px;object-fit:contain">';
+foto = '<div style="text-align:center;margin-top:20px"><img src="' + x.photo + '" style="display:block;margin:0 auto;max-width:100%;width:100%;max-height:650px;object-fit:contain"></div>';
+}
+let keterangan = '';
+if (x.summary && x.summary.trim()) {
+keterangan = '<div style="text-align:center;margin-top:20px">' + escapeHTML(x.summary) + '</div>';
 }
 w.document.write('<!doctype html>');
 w.document.write('<html lang="id">');
 w.document.write('<head>');
 w.document.write('<meta charset="utf-8">');
 w.document.write('<title>Surat Masuk ' + escapeHTML(x.number) + '</title>');
-w.document.write('<style>body{font-family:Arial,sans-serif;margin:25px;color:#111;line-height:1.6}table{border-collapse:collapse}td{padding:4px 8px 4px 0;vertical-align:top}@media print{body{margin:10mm}}</style>');
+w.document.write('<style>body{font-family:Arial,sans-serif;margin:25px;color:#111;line-height:1.6}.empat{display:grid;grid-template-columns:1fr 1fr;gap:8px 30px}@media print{body{margin:10mm}}</style>');
 w.document.write('</head>');
 w.document.write('<body>');
 w.document.write(kopSurat());
 w.document.write('<h3 style="text-align:center">SURAT MASUK</h3>');
-w.document.write('<table>');
-w.document.write('<tr><td><b>Nomor surat</b></td><td>:</td><td>' + escapeHTML(x.number) + '</td></tr>');
-w.document.write('<tr><td><b>Tanggal diterima</b></td><td>:</td><td>' + escapeHTML(x.date) + '</td></tr>');
-w.document.write('<tr><td><b>Pengirim</b></td><td>:</td><td>' + escapeHTML(x.sender) + '</td></tr>');
-w.document.write('<tr><td><b>Perihal</b></td><td>:</td><td>' + escapeHTML(x.subject) + '</td></tr>');
-w.document.write('</table>');
-w.document.write('<p>' + escapeHTML(x.summary || '-') + '</p>');
+w.document.write('<div class="empat">');
+w.document.write('<div><b>Nomor surat</b> : ' + escapeHTML(x.number) + '</div>');
+w.document.write('<div><b>Tanggal diterima</b> : ' + escapeHTML(x.date) + '</div>');
+w.document.write('<div><b>Pengirim</b> : ' + escapeHTML(x.sender) + '</div>');
+w.document.write('<div><b>Perihal</b> : ' + escapeHTML(x.subject) + '</div>');
+w.document.write('</div>');
+w.document.write(keterangan);
 w.document.write(foto);
 w.document.write('<script>window.onload=function(){window.print()};<\/script>');
 w.document.write('</body>');
