@@ -1654,18 +1654,20 @@ function kopSurat() {
 return '';
 }
 function gayaCetak() {
-return '@page{size:A4 portrait;margin:15mm}' +
-'*{box-sizing:border-box}' +
-'html,body{margin:0;padding:0;width:100%}' +
-'body{font-family:Arial,sans-serif;color:#111;line-height:1.5;font-size:14px;padding:16px;max-width:210mm;margin:0 auto;display:flex;flex-direction:column;min-height:calc(100vh - 32px)}' +
-'h3{text-align:center;margin:0 0 16px;font-size:18px}' +
-'.empat{display:grid;grid-template-columns:1fr 1fr;gap:8px 20px;width:100%}' +
-'.empat div{word-break:break-word}' +
-'.keterangan{text-align:center;margin-top:16px;word-break:break-word}' +
-'.foto{text-align:center;margin-top:16px;width:100%;flex:1;min-height:0;display:flex;align-items:center;justify-content:center}' +
+return '@page{size:A4 portrait;margin:10mm}' +
+'*{box-sizing:border-box;-webkit-print-color-adjust:exact;print-color-adjust:exact}' +
+':root{color-scheme:light only}' +
+'html,body{margin:0;padding:0;width:100%;background:#fff !important;color:#000 !important}' +
+'body{font-family:Arial,sans-serif;line-height:1.6;font-size:16px;padding:16px;max-width:210mm;margin:0 auto;display:flex;flex-direction:column;min-height:calc(100vh - 32px);background:#fff !important}' +
+'h3{text-align:center;margin:0 0 20px;font-size:22px;color:#000}' +
+'.empat{display:grid;grid-template-columns:1fr 1fr;gap:10px 24px;width:100%}' +
+'.empat div{word-break:break-word;color:#000}' +
+'.empat div:nth-child(even){justify-self:end;text-align:left;width:65mm;max-width:100%}' +
+'.keterangan{text-align:center;margin-top:20px;word-break:break-word;color:#000}' +
+'.foto{text-align:center;margin-top:20px;width:100%;flex:1;min-height:0;display:flex;align-items:center;justify-content:center}' +
 '.foto img{display:block;margin:0 auto;max-width:100%;max-height:100%;width:auto;height:auto;object-fit:contain}' +
-'.ttd{margin-top:16px;text-align:right;word-break:break-word}' +
-'@media print{body{padding:0;max-width:none;font-size:12pt;height:267mm;min-height:267mm}h3{font-size:14pt}}';
+'.ttd{margin-top:20px;text-align:right;word-break:break-word;color:#000}' +
+'@media print{html,body{background:#fff !important}body{padding:0;max-width:none;font-size:14pt;height:277mm;min-height:277mm}h3{font-size:18pt}}';
 }
 function printLetter(id) {
 let x = letters.find(y => y.id === id);
@@ -1690,6 +1692,7 @@ w.document.write('<html lang="id">');
 w.document.write('<head>');
 w.document.write('<meta charset="utf-8">');
 w.document.write('<meta name="viewport" content="width=device-width,initial-scale=1">');
+w.document.write('<meta name="color-scheme" content="light only">');
 w.document.write('<title>Surat Keluar ' + escapeHTML(x.number) + '</title>');
 w.document.write('<style>' + gayaCetak() + '</style>');
 w.document.write('</head>');
@@ -1733,6 +1736,7 @@ w.document.write('<html lang="id">');
 w.document.write('<head>');
 w.document.write('<meta charset="utf-8">');
 w.document.write('<meta name="viewport" content="width=device-width,initial-scale=1">');
+w.document.write('<meta name="color-scheme" content="light only">');
 w.document.write('<title>Surat Masuk ' + escapeHTML(x.number) + '</title>');
 w.document.write('<style>' + gayaCetak() + '</style>');
 w.document.write('</head>');
@@ -1771,8 +1775,9 @@ w.document.write('<html lang="id">');
 w.document.write('<head>');
 w.document.write('<meta charset="utf-8">');
 w.document.write('<meta name="viewport" content="width=device-width,initial-scale=1">');
+w.document.write('<meta name="color-scheme" content="light only">');
 w.document.write('<title>Daftar Surat Keluar</title>');
-w.document.write('<style>@page{size:A4 landscape;margin:12mm}*{box-sizing:border-box}body{font-family:Arial,sans-serif;margin:0;padding:16px;color:#111}h3{text-align:center}table{width:100%;border-collapse:collapse;margin-top:15px}th,td{border:1px solid #555;padding:7px;font-size:11px;text-align:left;word-break:break-word}th{background:#eee}@media print{body{padding:0}}</style>');
+w.document.write('<style>@page{size:A4 landscape;margin:12mm}*{box-sizing:border-box}:root{color-scheme:light only}body{font-family:Arial,sans-serif;margin:0;padding:16px;color:#000;background:#fff}h3{text-align:center}table{width:100%;border-collapse:collapse;margin-top:15px}th,td{border:1px solid #555;padding:7px;font-size:11px;text-align:left;word-break:break-word}th{background:#eee}@media print{body{padding:0}}</style>');
 w.document.write('</head>');
 w.document.write('<body>');
 w.document.write(kopSurat());
@@ -1805,8 +1810,9 @@ w.document.write('<html lang="id">');
 w.document.write('<head>');
 w.document.write('<meta charset="utf-8">');
 w.document.write('<meta name="viewport" content="width=device-width,initial-scale=1">');
+w.document.write('<meta name="color-scheme" content="light only">');
 w.document.write('<title>Daftar Surat Masuk</title>');
-w.document.write('<style>@page{size:A4 landscape;margin:12mm}*{box-sizing:border-box}body{font-family:Arial,sans-serif;margin:0;padding:16px;color:#111}h3{text-align:center}table{width:100%;border-collapse:collapse;margin-top:15px}th,td{border:1px solid #555;padding:7px;font-size:11px;text-align:left;word-break:break-word}th{background:#eee}@media print{body{padding:0}}</style>');
+w.document.write('<style>@page{size:A4 landscape;margin:12mm}*{box-sizing:border-box}:root{color-scheme:light only}body{font-family:Arial,sans-serif;margin:0;padding:16px;color:#000;background:#fff}h3{text-align:center}table{width:100%;border-collapse:collapse;margin-top:15px}th,td{border:1px solid #555;padding:7px;font-size:11px;text-align:left;word-break:break-word}th{background:#eee}@media print{body{padding:0}}</style>');
 w.document.write('</head>');
 w.document.write('<body>');
 w.document.write(kopSurat());
