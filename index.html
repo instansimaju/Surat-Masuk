@@ -228,6 +228,9 @@ padding: 10px;
 border-bottom: 1px solid #e2e8f0;
 font-size: 13px;
 }
+td:last-child {
+white-space: nowrap;
+}
 .empty {
 padding: 25px;
 text-align: center;
@@ -794,9 +797,6 @@ Pengirim
 </th>
 <th>
 Perihal
-</th>
-<th>
-Keterangan
 </th>
 <th>
 Foto
@@ -1596,7 +1596,7 @@ $('mTableBody').innerHTML = '';
 $('mEmpty').hidden = !!a.length;
 a.forEach((x, i) => {
 let tr = document.createElement('tr');
-[i + 1, x.number, x.date, x.sender, x.subject, x.summary].forEach(v => {
+[i + 1, x.number, x.date, x.sender, x.subject].forEach(v => {
 let td = document.createElement('td');
 td.textContent = v;
 tr.append(td);
@@ -1657,15 +1657,15 @@ function gayaCetak() {
 return '@page{size:A4 portrait;margin:15mm}' +
 '*{box-sizing:border-box}' +
 'html,body{margin:0;padding:0;width:100%}' +
-'body{font-family:Arial,sans-serif;color:#111;line-height:1.5;font-size:14px;padding:16px;max-width:210mm;margin:0 auto}' +
+'body{font-family:Arial,sans-serif;color:#111;line-height:1.5;font-size:14px;padding:16px;max-width:210mm;margin:0 auto;display:flex;flex-direction:column;min-height:calc(100vh - 32px)}' +
 'h3{text-align:center;margin:0 0 16px;font-size:18px}' +
 '.empat{display:grid;grid-template-columns:1fr 1fr;gap:8px 20px;width:100%}' +
 '.empat div{word-break:break-word}' +
 '.keterangan{text-align:center;margin-top:16px;word-break:break-word}' +
-'.foto{text-align:center;margin-top:16px;width:100%}' +
-'.foto img{display:block;margin:0 auto;width:100%;max-width:100%;height:auto;max-height:190mm;object-fit:contain}' +
-'.ttd{margin-top:28px;text-align:right;word-break:break-word}' +
-'@media print{body{padding:0;max-width:none;font-size:12pt}h3{font-size:14pt}.foto img{max-height:190mm}}';
+'.foto{text-align:center;margin-top:16px;width:100%;flex:1;min-height:0;display:flex;align-items:center;justify-content:center}' +
+'.foto img{display:block;margin:0 auto;max-width:100%;max-height:100%;width:auto;height:auto;object-fit:contain}' +
+'.ttd{margin-top:16px;text-align:right;word-break:break-word}' +
+'@media print{body{padding:0;max-width:none;font-size:12pt;height:267mm;min-height:267mm}h3{font-size:14pt}}';
 }
 function printLetter(id) {
 let x = letters.find(y => y.id === id);
