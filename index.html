@@ -459,9 +459,7 @@ Hubungi Admin untuk diizinkan lagi.
 Login
 </h2>
 <p>
-Arsip Surat Keluar
-<br>
-KUA Jatinunggal
+Arsip Surat KUA Jatinunggal
 </p>
 <form id="loginForm">
 <label style="text-align:left">
@@ -850,7 +848,7 @@ Password Lama *
 <div class="pass-wrap">
 <input id="oldPass" type="password" placeholder="Password lama">
 <button type="button" class="eye-btn" onclick="togglePass('oldPass',this)">
-🙈
+👁️
 </button>
 </div>
 </div>
@@ -878,7 +876,7 @@ Password Baru
 <div class="pass-wrap">
 <input id="newPass" type="password" placeholder="Minimal 6 karakter">
 <button type="button" class="eye-btn" onclick="togglePass('newPass',this)">
-🙈
+👁️
 </button>
 </div>
 </div>
@@ -969,16 +967,56 @@ localStorage.setItem('arsipDeviceId', deviceId);
 function namaPerangkat() {
 let ua = navigator.userAgent;
 let os = 'Perangkat lain';
-if (ua.includes('Android')) {
-os = 'Android';
-} else if (ua.includes('iPhone')) {
+if (ua.includes('iPhone')) {
 os = 'iPhone';
 } else if (ua.includes('iPad')) {
 os = 'iPad';
+} else if (ua.includes('SM-') || ua.includes('Samsung')) {
+os = 'Samsung';
+} else if (ua.includes('Redmi') || ua.includes('POCO') || ua.includes('Mi ') || ua.includes('Xiaomi')) {
+os = 'Xiaomi';
+} else if (ua.includes('CPH') || ua.includes('OPPO') || ua.includes('Oppo')) {
+os = 'Oppo';
+} else if (ua.includes('vivo') || ua.includes('Vivo') || ua.includes('V2')) {
+os = 'Vivo';
+} else if (ua.includes('RMX') || ua.includes('Realme')) {
+os = 'Realme';
+} else if (ua.includes('Infinix')) {
+os = 'Infinix';
+} else if (ua.includes('TECNO') || ua.includes('Tecno')) {
+os = 'Tecno';
+} else if (ua.includes('itel')) {
+os = 'Itel';
+} else if (ua.includes('HUAWEI') || ua.includes('Huawei') || ua.includes('HONOR')) {
+os = 'Huawei';
+} else if (ua.includes('Pixel')) {
+os = 'Google Pixel';
+} else if (ua.includes('OnePlus')) {
+os = 'OnePlus';
+} else if (ua.includes('ASUS') || ua.includes('Asus')) {
+os = 'Asus';
+} else if (ua.includes('Lenovo')) {
+os = 'Lenovo';
+} else if (ua.includes('Nokia')) {
+os = 'Nokia';
+} else if (ua.includes('Sony') || ua.includes('Xperia')) {
+os = 'Sony';
+} else if (ua.includes('Android')) {
+os = 'Android';
 } else if (ua.includes('Windows')) {
 os = 'Windows';
 } else if (ua.includes('Mac')) {
 os = 'Mac';
+}
+let model = '';
+let cocok = ua.match(/\(([^)]+)\)/);
+if (cocok && ua.includes('Android')) {
+let bagian = cocok[1].split(';').map(x => x.trim());
+let terakhir = bagian[bagian.length - 1];
+terakhir = terakhir.replace(/Build\/.*/, '').trim();
+if (terakhir && terakhir !== 'K' && !terakhir.startsWith('Android') && terakhir !== 'wv') {
+model = terakhir;
+}
 }
 let browser = 'Browser lain';
 if (ua.includes('Edg')) {
@@ -989,6 +1027,12 @@ browser = 'Chrome';
 browser = 'Firefox';
 } else if (ua.includes('Safari')) {
 browser = 'Safari';
+}
+if (model && !model.toLowerCase().startsWith(os.toLowerCase())) {
+return os + ' ' + model + ' · ' + browser;
+}
+if (model) {
+return model + ' · ' + browser;
 }
 return os + ' · ' + browser;
 }
@@ -1027,13 +1071,21 @@ jumlah: firebase.firestore.FieldValue.increment(1)
 merge: true
 });
 }
+async function tampilkanLagi() {
+await db.collection('perangkat').doc(deviceId).set({
+tersembunyi: false,
+logoutPaksa: false
+}, {
+merge: true
+});
+}
 function renderPerangkat() {
 let ayeuna = Date.now();
-let tertaut = perangkat.filter(x => !x.diblokir);
+let tertaut = perangkat.filter(x => !x.diblokir && !x.tersembunyi);
 let online = tertaut.filter(x => ayeuna - x.terakhir < 60000);
 $('onlineTotal').textContent = online.length;
 $('visitorTotal').textContent = tertaut.length;
-let list = perangkat.filter(x => x.id !== deviceId && !x.diblokir);
+let list = perangkat.filter(x => x.id !== deviceId && !x.diblokir && !x.tersembunyi);
 list.sort((a, b) => b.terakhir - a.terakhir);
 $('deviceList').innerHTML = '';
 if (!list.length) {
@@ -1043,18 +1095,18 @@ list.forEach(x => {
 let d = document.createElement('div');
 d.className = 'recent';
 let b = document.createElement('b');
-let status = ayeuna - x.terakhir < 60000 ? '🟢 Online' : '⚪ Offline';
-b.textContent = x.nama + ' · ' + status;
+b.textContent = x.nama;
 let p = document.createElement('div');
 p.className = 'muted';
 let waktu = new Date(x.terakhir).toLocaleString('id-ID');
-p.textContent = 'Terakhir asup: ' + waktu + ' · Jumlah asup: ' + (x.jumlah || 1) + ' kali';
-let out = document.createElement('button');
-out.className = 'btn red';
-out.textContent = 'Logoutkan';
-out.style.marginTop = '8px';
-out.onclick = async () => {
-if (confirm('Logoutkan perangkat ' + x.nama + '? Perangkat ini tidak bisa masuk lagi kecuali diizinkan lagi.')) {
+p.textContent = 'Terakhir membuka: ' + waktu;
+let aksi = document.createElement('div');
+aksi.className = 'actions';
+let blokir = document.createElement('button');
+blokir.className = 'btn red';
+blokir.textContent = 'Blokir';
+blokir.onclick = async () => {
+if (confirm('Blokir perangkat ' + x.nama + '? Perangkat ini tidak bisa masuk lagi kecuali diizinkan lagi.')) {
 await db.collection('perangkat').doc(x.id).set({
 diblokir: true
 }, {
@@ -1062,7 +1114,21 @@ merge: true
 });
 }
 };
-d.append(b, p, out);
+let out = document.createElement('button');
+out.className = 'btn alt';
+out.textContent = 'Logoutkan';
+out.onclick = async () => {
+if (confirm('Logoutkan perangkat ' + x.nama + '?')) {
+await db.collection('perangkat').doc(x.id).set({
+logoutPaksa: true,
+tersembunyi: true
+}, {
+merge: true
+});
+}
+};
+aksi.append(blokir, out);
+d.append(b, p, aksi);
 $('deviceList').append(d);
 });
 let hitam = perangkat.filter(x => x.id !== deviceId && x.diblokir);
@@ -1075,11 +1141,11 @@ hitam.forEach(x => {
 let d = document.createElement('div');
 d.className = 'recent';
 let b = document.createElement('b');
-b.textContent = x.nama + ' · ⛔ Dikeluarkan';
+b.textContent = x.nama;
 let p = document.createElement('div');
 p.className = 'muted';
 let waktu = new Date(x.terakhir).toLocaleString('id-ID');
-p.textContent = 'Terakhir asup: ' + waktu + ' · Jumlah asup: ' + (x.jumlah || 1) + ' kali';
+p.textContent = 'Terakhir membuka: ' + waktu;
 let izin = document.createElement('button');
 izin.className = 'btn';
 izin.textContent = 'Keluarkan dari Daftar Hitam';
@@ -1087,7 +1153,9 @@ izin.style.marginTop = '8px';
 izin.onclick = async () => {
 if (confirm('Izinkan lagi perangkat ' + x.nama + ' masuk?')) {
 await db.collection('perangkat').doc(x.id).set({
-diblokir: false
+diblokir: false,
+tersembunyi: false,
+logoutPaksa: false
 }, {
 merge: true
 });
@@ -1173,12 +1241,14 @@ sessionStorage.setItem(ROLE_KEY, 'admin');
 sessionStorage.removeItem('arsipTamu');
 $('loginError').textContent = '';
 checkLogin();
+tampilkanLagi();
 } else if (u === b.user && p === b.pass) {
 sessionStorage.setItem(SESSION_KEY, '1');
 sessionStorage.setItem(ROLE_KEY, 'biasa');
 sessionStorage.removeItem('arsipTamu');
 $('loginError').textContent = '';
 checkLogin();
+tampilkanLagi();
 } else {
 $('loginError').textContent = 'Username atau password salah!';
 }
@@ -1190,6 +1260,7 @@ return;
 sessionStorage.setItem('arsipTamu', '1');
 modeTamu = true;
 aturModeTamu();
+tampilkanLagi();
 renderList();
 renderMasuk();
 };
@@ -1834,9 +1905,24 @@ sessionStorage.removeItem(SESSION_KEY);
 sessionStorage.removeItem(ROLE_KEY);
 sessionStorage.removeItem('arsipTamu');
 $('blokirOverlay').style.display = 'flex';
-} else if (!ayeunaDiblokir && diblokir) {
+return;
+}
+if (!ayeunaDiblokir && diblokir) {
 diblokir = false;
 location.reload();
+return;
+}
+if (data && data.logoutPaksa) {
+sessionStorage.removeItem(SESSION_KEY);
+sessionStorage.removeItem(ROLE_KEY);
+sessionStorage.removeItem('arsipTamu');
+modeTamu = false;
+$('loginOverlay').style.display = 'flex';
+db.collection('perangkat').doc(deviceId).set({
+logoutPaksa: false
+}, {
+merge: true
+});
 }
 });
 addEventListener('resize', () => {
