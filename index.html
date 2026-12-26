@@ -449,6 +449,9 @@ Password
 <button class="btn" type="submit" style="width:100%;margin-top:8px">
 Masuk Sebagai Admin
 </button>
+<button class="btn alt" type="button" id="tamuBtn" style="width:100%;margin-top:8px">
+Masuk Sebagai Tamu
+</button>
 </form>
 </div>
 </div>
@@ -477,6 +480,9 @@ admin
 </button>
 <button data-page="admin">
 👤 Profil
+</button>
+<button id="keluarTamuBtn" style="display:none;background:#b42318;color:#fff">
+🚪 Keluar
 </button>
 </nav>
 </aside>
@@ -517,7 +523,7 @@ Online sekarang
 0
 </strong>
 <span>
-Total pengunjung
+Total pengguna
 </span>
 </div>
 </div>
@@ -777,6 +783,11 @@ Aksi
 <div class="empty" id="mEmpty" hidden>
 Belum ada surat masuk yang tersimpan.
 </div>
+<div class="actions">
+<button class="btn" onclick="printAllMasuk()">
+Cetak Semua Surat
+</button>
+</div>
 </div>
 </section>
 </section>
@@ -859,10 +870,10 @@ Data sekarang tersimpan di Firebase dan sama di semua perangkat.
 </section>
 <section class="card" style="margin-top:16px">
 <h2>
-📱 Perangkat Pengunjung
+📱 Perangkat Tertaut
 </h2>
 <p class="muted">
-Perangkat lain yang pernah membuka website ini.
+Perangkat lain yang tertaut dengan website ini.
 </p>
 <div id="deviceList">
 </div>
@@ -898,6 +909,7 @@ let daftarJenis = 'keluar';
 let editingId = null;
 let tempPhoto = '';
 let tempPhotoName = '';
+let modeTamu = sessionStorage.getItem('arsipTamu') === '1';
 const $ = id => document.getElementById(id);
 let deviceId = localStorage.getItem('arsipDeviceId');
 if (!deviceId) {
@@ -968,7 +980,7 @@ let list = perangkat.filter(x => x.id !== deviceId);
 list.sort((a, b) => b.terakhir - a.terakhir);
 $('deviceList').innerHTML = '';
 if (!list.length) {
-$('deviceList').textContent = 'Belum ada perangkat lain tercatat.';
+$('deviceList').textContent = 'Belum ada perangkat lain tertaut.';
 return;
 }
 list.forEach(x => {
@@ -1011,16 +1023,42 @@ $('adminName').textContent = getAdmin().user;
 $('loginOverlay').style.display = 'flex';
 }
 }
+function aturModeTamu() {
+if (!modeTamu) {
+return;
+}
+$('loginOverlay').style.display = 'none';
+$('adminName').textContent = 'Tamu';
+document.querySelectorAll('.nav button').forEach(b => {
+if (b.dataset.page && b.dataset.page !== 'list') {
+b.style.display = 'none';
+}
+});
+$('keluarTamuBtn').style.display = 'block';
+showPage('list');
+}
 $('loginForm').onsubmit = e => {
 e.preventDefault();
 const a = getAdmin();
 if ($('loginUser').value.trim() === a.user && $('loginPass').value === a.pass) {
 sessionStorage.setItem(SESSION_KEY, '1');
+sessionStorage.removeItem('arsipTamu');
 $('loginError').textContent = '';
 checkLogin();
 } else {
 $('loginError').textContent = 'Username atau password salah!';
 }
+};
+$('tamuBtn').onclick = () => {
+sessionStorage.setItem('arsipTamu', '1');
+modeTamu = true;
+aturModeTamu();
+renderList();
+renderMasuk();
+};
+$('keluarTamuBtn').onclick = () => {
+sessionStorage.removeItem('arsipTamu');
+location.reload();
 };
 $('logoutBtn').onclick = () => {
 if (confirm('Logout dari Admin?')) {
@@ -1103,6 +1141,9 @@ renderList();
 }
 }
 function showPage(n) {
+if (modeTamu && n !== 'list') {
+n = 'list';
+}
 document.querySelectorAll('.page').forEach(x => x.classList.remove('active'));
 $(n + 'Page').classList.add('active');
 document.querySelectorAll('.nav button').forEach(x => x.classList.toggle('active', x.dataset.page === n));
@@ -1316,7 +1357,9 @@ if (confirm('Hapus surat ' + x.number + '?')) {
 await db.collection('suratKeluar').doc(String(x.id)).delete();
 }
 };
+if (!modeTamu) {
 td.append(ed, del);
+}
 tr.append(td);
 $('tableBody').append(tr);
 });
@@ -1361,7 +1404,9 @@ if (confirm('Hapus surat masuk ' + x.number + '?')) {
 await db.collection('suratMasuk').doc(String(x.id)).delete();
 }
 };
+if (!modeTamu) {
 td.append(ed, del);
+}
 tr.append(td);
 $('mTableBody').append(tr);
 });
@@ -1400,6 +1445,38 @@ w.document.write('<body>');
 w.document.write('<h3 style="text-align:center">DAFTAR SURAT KELUAR</h3>');
 w.document.write('<table>');
 w.document.write('<thead><tr><th>No.</th><th>Nomor Surat</th><th>Tanggal</th><th>Tujuan</th><th>Perihal</th><th>Keterangan</th></tr></thead>');
+w.document.write('<tbody>' + rows + '</tbody>');
+w.document.write('</table>');
+w.document.write('<script>window.onload=function(){window.print()};<\/script>');
+w.document.write('</body>');
+w.document.write('</html>');
+w.document.close();
+}
+function printAllMasuk() {
+if (!masuk.length) {
+alert('Belum ada surat masuk yang tersimpan.');
+return;
+}
+const w = window.open('', '_blank');
+if (!w) {
+alert('Izinkan pop-up browser untuk mencetak surat.');
+return;
+}
+const rows = [...masuk]
+.sort((a, b) => String(a.date).localeCompare(String(b.date)))
+.map((x, i) => '<tr><td>' + (i + 1) + '</td><td>' + escapeHTML(x.number) + '</td><td>' + escapeHTML(x.date) + '</td><td>' + escapeHTML(x.sender) + '</td><td>' + escapeHTML(x.subject) + '</td><td>' + escapeHTML(x.summary || '-') + '</td></tr>')
+.join('');
+w.document.write('<!doctype html>');
+w.document.write('<html lang="id">');
+w.document.write('<head>');
+w.document.write('<meta charset="utf-8">');
+w.document.write('<title>Daftar Surat Masuk</title>');
+w.document.write('<style>body{font-family:Arial,sans-serif;margin:25px;color:#111}table{width:100%;border-collapse:collapse;margin-top:20px}th,td{border:1px solid #555;padding:8px;font-size:11px;text-align:left}th{background:#eee}@media print{body{margin:10mm}}</style>');
+w.document.write('</head>');
+w.document.write('<body>');
+w.document.write('<h3 style="text-align:center">DAFTAR SURAT MASUK</h3>');
+w.document.write('<table>');
+w.document.write('<thead><tr><th>No.</th><th>Nomor Surat</th><th>Tanggal Diterima</th><th>Pengirim</th><th>Perihal</th><th>Keterangan</th></tr></thead>');
 w.document.write('<tbody>' + rows + '</tbody>');
 w.document.write('</table>');
 w.document.write('<script>window.onload=function(){window.print()};<\/script>');
@@ -1585,6 +1662,7 @@ drawChart();
 }
 });
 checkLogin();
+aturModeTamu();
 setJenis('keluar');
 render();
 renderMasuk();
