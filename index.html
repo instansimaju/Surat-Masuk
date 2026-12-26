@@ -118,16 +118,34 @@ color: #64748b;
 }
 .dash {
 display: grid;
-grid-template-columns: 1.5fr 1fr;
+grid-template-columns: 1fr 1fr;
 gap: 16px;
+}
+.dash section {
+aspect-ratio: 1 / 1;
+display: flex;
+flex-direction: column;
+overflow: hidden;
 }
 .card h2 {
 font-size: 17px;
 margin: 0 0 15px;
 }
+.chartwrap {
+flex: 1;
+min-height: 0;
+overflow-x: auto;
+overflow-y: hidden;
+}
 .chart {
-height: 250px;
-width: 100%;
+height: 100%;
+width: 200%;
+}
+#recent {
+flex: 1;
+min-height: 0;
+overflow-y: auto;
+padding-right: 6px;
 }
 .btn {
 border: 0;
@@ -577,8 +595,10 @@ Grafik surat per bulan
 <div class="muted">
 Jumlah surat yang dicatat pada tahun berjalan
 </div>
+<div class="chartwrap">
 <canvas id="chart" class="chart">
 </canvas>
+</div>
 </section>
 <section class="card">
 <h2>
@@ -1490,7 +1510,7 @@ if (!$('homePage').classList.contains('active')) {
 return;
 }
 let r = c.getBoundingClientRect();
-if (!r.width) {
+if (!r.width || !r.height) {
 return;
 }
 let d = devicePixelRatio || 1;
@@ -1515,7 +1535,7 @@ counts[dt.getMonth()]++;
 let max = Math.max(4, ...counts);
 let L = 28;
 let B = 28;
-let T = 12;
+let T = 18;
 let pH = h - T - B;
 let pW = w - L - 8;
 z.font = '11px Arial';
@@ -1527,6 +1547,7 @@ z.moveTo(L, y);
 z.lineTo(w - 5, y);
 z.stroke();
 z.fillStyle = '#64748b';
+z.textAlign = 'left';
 z.fillText(Math.round(max * j / 4), 2, y + 4);
 }
 let labs = [
@@ -1544,19 +1565,40 @@ let labs = [
 'Des'
 ];
 let step = pW / 12;
-let bw = Math.min(23, step * .58);
-counts.forEach((v, i) => {
-let bh = v / max * (pH - 4);
-let x = L + i * step + (step - bw) / 2;
-let y = T + pH - bh;
-z.fillStyle = '#3182bd';
-z.fillRect(x, y, bw, bh);
+let titik = counts.map((v, i) => {
+let x = L + i * step + step / 2;
+let y = T + pH - v / max * (pH - 14);
+return {
+x: x,
+y: y,
+v: v
+};
+});
+z.beginPath();
+titik.forEach((t, i) => {
+if (i === 0) {
+z.moveTo(t.x, t.y);
+} else {
+z.lineTo(t.x, t.y);
+}
+});
+z.strokeStyle = '#3182bd';
+z.lineWidth = 2;
+z.stroke();
+titik.forEach((t, i) => {
+z.beginPath();
+z.arc(t.x, t.y, 4, 0, Math.PI * 2);
+z.fillStyle = '#1764a5';
+z.fill();
 z.textAlign = 'center';
 z.fillStyle = '#64748b';
-z.fillText(labs[i], x + bw / 2, h - 8);
-if (v) {
+z.font = '11px Arial';
+z.fillText(labs[i], t.x, h - 8);
+if (t.v) {
 z.fillStyle = '#174b78';
-z.fillText(v, x + bw / 2, y - 4);
+z.font = 'bold 11px Arial';
+z.fillText(t.v, t.x, t.y - 9);
+z.font = '11px Arial';
 }
 });
 }
@@ -1588,7 +1630,7 @@ let recent = [
 ...recentMasuk
 ];
 recent.sort((a, b) => String(b.date).localeCompare(String(a.date)));
-recent = recent.slice(0, 4);
+recent = recent.slice(0, 20);
 $('recent').innerHTML = '';
 if (!recent.length) {
 $('recent').textContent = 'Belum ada surat.';
