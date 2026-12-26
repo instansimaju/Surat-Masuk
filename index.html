@@ -435,13 +435,28 @@ border: 0;
 </style>
 </head>
 <body>
+<div class="login-overlay" id="blokirOverlay" style="display:none;z-index:1000">
+<div class="login-box">
+<div style="font-size:42px">
+⛔
+</div>
+<h2>
+Perangkat Dikeluarkan
+</h2>
+<p>
+Perangkat ini telah dikeluarkan oleh Admin dan tidak bisa masuk lagi.
+<br>
+Hubungi Admin untuk diizinkan lagi.
+</p>
+</div>
+</div>
 <div class="login-overlay" id="loginOverlay">
 <div class="login-box">
 <div style="font-size:42px">
 🔒
 </div>
 <h2>
-Login Admin
+Login
 </h2>
 <p>
 Arsip Surat Keluar
@@ -465,7 +480,7 @@ Password
 <div class="login-error" id="loginError">
 </div>
 <button class="btn" type="submit" style="width:100%;margin-top:8px">
-Masuk Sebagai Admin
+Masuk
 </button>
 <button class="btn alt" type="button" id="tamuBtn" style="width:100%;margin-top:8px">
 Masuk Sebagai Tamu
@@ -480,7 +495,7 @@ Surat Keluar KUA Jatinunggal
 </div>
 <div style="margin:0 8px 12px">
 <span class="admin-badge">
-● ADMIN:
+● <span id="roleLabel">ADMIN</span>:
 <span id="adminName">
 admin
 </span>
@@ -817,7 +832,7 @@ Cetak Semua Surat
 👤 Profil
 </h2>
 <p class="muted">
-Hanya admin yang login bisa membuka halaman ini. Semua aksi di bawah butuh konfirmasi.
+Hanya yang login bisa membuka halaman ini. Semua aksi di bawah butuh konfirmasi.
 </p>
 <div id="wrapGanti">
 <h2 style="margin-top:22px">
@@ -855,7 +870,7 @@ Lanjut
 <div class="formgrid">
 <div>
 <label>
-Username Admin Baru
+Username Baru
 </label>
 <input id="newUser" placeholder="admin">
 </div>
@@ -888,14 +903,29 @@ Simpan Username &amp; Password Baru
 Data sekarang tersimpan di Firebase dan sama di semua perangkat.
 </div>
 </section>
-<section class="card" style="margin-top:16px">
+<section class="card" id="kartuPerangkat" style="margin-top:16px">
 <h2>
 📱 Perangkat Tertaut
 </h2>
 <p class="muted">
 Perangkat lain yang tertaut dengan website ini.
 </p>
+<div class="actions">
+<button class="btn" type="button" id="lihatPerangkatBtn">
+Lihat Semua Perangkat
+</button>
+</div>
+<div id="wrapPerangkat" style="display:none">
 <div id="deviceList">
+</div>
+<h2 style="margin-top:22px">
+⛔ Daftar Hitam
+</h2>
+<p class="muted">
+Perangkat yang telah dikeluarkan dan tidak bisa masuk lagi.
+</p>
+<div id="blacklist">
+</div>
 </div>
 </section>
 </section>
@@ -919,7 +949,9 @@ const db = firebase.firestore();
 const KEY = 'arsipSuratKeluar_v2';
 const MASUK_KEY = 'arsipSuratMasuk_v1';
 const ADMIN_KEY = 'arsipAdmin_v1';
+const BIASA_KEY = 'arsipBiasa_v1';
 const SESSION_KEY = 'arsipAdminSession';
+const ROLE_KEY = 'arsipRole';
 const MIGRASI_KEY = 'arsipMigrasiFirebase_v1';
 let letters = [];
 let masuk = [];
@@ -930,6 +962,7 @@ let editingId = null;
 let tempPhoto = '';
 let tempPhotoName = '';
 let modeTamu = sessionStorage.getItem('arsipTamu') === '1';
+let diblokir = false;
 const $ = id => document.getElementById(id);
 let deviceId = localStorage.getItem('arsipDeviceId');
 if (!deviceId) {
@@ -963,6 +996,9 @@ browser = 'Safari';
 return os + ' · ' + browser;
 }
 async function catatPerangkat() {
+if (diblokir) {
+return;
+}
 await db.collection('perangkat').doc(deviceId).set({
 id: deviceId,
 nama: namaPerangkat(),
@@ -973,6 +1009,9 @@ merge: true
 });
 }
 async function catatKunjungan() {
+if (diblokir) {
+return;
+}
 if (sessionStorage.getItem('arsipKunjungan') === '1') {
 return;
 }
@@ -993,15 +1032,15 @@ merge: true
 }
 function renderPerangkat() {
 let ayeuna = Date.now();
-let online = perangkat.filter(x => ayeuna - x.terakhir < 60000);
+let tertaut = perangkat.filter(x => !x.diblokir);
+let online = tertaut.filter(x => ayeuna - x.terakhir < 60000);
 $('onlineTotal').textContent = online.length;
-$('visitorTotal').textContent = perangkat.length;
-let list = perangkat.filter(x => x.id !== deviceId);
+$('visitorTotal').textContent = tertaut.length;
+let list = perangkat.filter(x => x.id !== deviceId && !x.diblokir);
 list.sort((a, b) => b.terakhir - a.terakhir);
 $('deviceList').innerHTML = '';
 if (!list.length) {
 $('deviceList').textContent = 'Belum ada perangkat lain tertaut.';
-return;
 }
 list.forEach(x => {
 let d = document.createElement('div');
@@ -1013,8 +1052,52 @@ let p = document.createElement('div');
 p.className = 'muted';
 let waktu = new Date(x.terakhir).toLocaleString('id-ID');
 p.textContent = 'Terakhir asup: ' + waktu + ' · Jumlah asup: ' + (x.jumlah || 1) + ' kali';
-d.append(b, p);
+let out = document.createElement('button');
+out.className = 'btn red';
+out.textContent = 'Logoutkan';
+out.style.marginTop = '8px';
+out.onclick = async () => {
+if (confirm('Logoutkan perangkat ' + x.nama + '? Perangkat ini tidak bisa masuk lagi kecuali diizinkan lagi.')) {
+await db.collection('perangkat').doc(x.id).set({
+diblokir: true
+}, {
+merge: true
+});
+}
+};
+d.append(b, p, out);
 $('deviceList').append(d);
+});
+let hitam = perangkat.filter(x => x.id !== deviceId && x.diblokir);
+hitam.sort((a, b) => b.terakhir - a.terakhir);
+$('blacklist').innerHTML = '';
+if (!hitam.length) {
+$('blacklist').textContent = 'Belum ada perangkat di daftar hitam.';
+}
+hitam.forEach(x => {
+let d = document.createElement('div');
+d.className = 'recent';
+let b = document.createElement('b');
+b.textContent = x.nama + ' · ⛔ Dikeluarkan';
+let p = document.createElement('div');
+p.className = 'muted';
+let waktu = new Date(x.terakhir).toLocaleString('id-ID');
+p.textContent = 'Terakhir asup: ' + waktu + ' · Jumlah asup: ' + (x.jumlah || 1) + ' kali';
+let izin = document.createElement('button');
+izin.className = 'btn';
+izin.textContent = 'Keluarkan dari Daftar Hitam';
+izin.style.marginTop = '8px';
+izin.onclick = async () => {
+if (confirm('Izinkan lagi perangkat ' + x.nama + ' masuk?')) {
+await db.collection('perangkat').doc(x.id).set({
+diblokir: false
+}, {
+merge: true
+});
+}
+};
+d.append(b, p, izin);
+$('blacklist').append(d);
 });
 }
 function togglePass(id, btn) {
@@ -1035,10 +1118,33 @@ pass: 'admin123'
 };
 }
 }
+function getBiasa() {
+try {
+return JSON.parse(localStorage.getItem(BIASA_KEY) || '{"user":"pengguna","pass":"pengguna123"}');
+} catch(e) {
+return {
+user: 'pengguna',
+pass: 'pengguna123'
+};
+}
+}
+function getRole() {
+return sessionStorage.getItem(ROLE_KEY) || 'admin';
+}
+function getAkunAktif() {
+return getRole() === 'biasa' ? getBiasa() : getAdmin();
+}
+function aturRole() {
+let role = getRole();
+let akun = getAkunAktif();
+$('roleLabel').textContent = role === 'biasa' ? 'BIASA' : 'ADMIN';
+$('adminName').textContent = akun.user;
+$('kartuPerangkat').style.display = role === 'biasa' ? 'none' : 'block';
+}
 function checkLogin() {
 if (sessionStorage.getItem(SESSION_KEY) === '1') {
 $('loginOverlay').style.display = 'none';
-$('adminName').textContent = getAdmin().user;
+aturRole();
 } else {
 $('loginOverlay').style.display = 'flex';
 }
@@ -1048,6 +1154,7 @@ if (!modeTamu) {
 return;
 }
 $('loginOverlay').style.display = 'none';
+$('roleLabel').textContent = 'TAMU';
 $('adminName').textContent = 'Tamu';
 document.querySelectorAll('.nav button').forEach(b => {
 if (b.dataset.page && b.dataset.page !== 'list') {
@@ -1059,9 +1166,22 @@ showPage('list');
 }
 $('loginForm').onsubmit = e => {
 e.preventDefault();
+if (diblokir) {
+return;
+}
+const u = $('loginUser').value.trim();
+const p = $('loginPass').value;
 const a = getAdmin();
-if ($('loginUser').value.trim() === a.user && $('loginPass').value === a.pass) {
+const b = getBiasa();
+if (u === a.user && p === a.pass) {
 sessionStorage.setItem(SESSION_KEY, '1');
+sessionStorage.setItem(ROLE_KEY, 'admin');
+sessionStorage.removeItem('arsipTamu');
+$('loginError').textContent = '';
+checkLogin();
+} else if (u === b.user && p === b.pass) {
+sessionStorage.setItem(SESSION_KEY, '1');
+sessionStorage.setItem(ROLE_KEY, 'biasa');
 sessionStorage.removeItem('arsipTamu');
 $('loginError').textContent = '';
 checkLogin();
@@ -1070,6 +1190,9 @@ $('loginError').textContent = 'Username atau password salah!';
 }
 };
 $('tamuBtn').onclick = () => {
+if (diblokir) {
+return;
+}
 sessionStorage.setItem('arsipTamu', '1');
 modeTamu = true;
 aturModeTamu();
@@ -1080,14 +1203,22 @@ $('keluarTamuBtn').onclick = () => {
 sessionStorage.removeItem('arsipTamu');
 location.reload();
 };
+$('lihatPerangkatBtn').onclick = () => {
+let wrap = $('wrapPerangkat');
+let buka = wrap.style.display === 'none';
+wrap.style.display = buka ? 'block' : 'none';
+$('lihatPerangkatBtn').textContent = buka ? 'Sembunyikan Perangkat' : 'Lihat Semua Perangkat';
+renderPerangkat();
+};
 $('logoutBtn').onclick = () => {
-if (confirm('Logout dari Admin?')) {
+if (confirm('Logout?')) {
 sessionStorage.removeItem(SESSION_KEY);
+sessionStorage.removeItem(ROLE_KEY);
 location.reload();
 }
 };
 $('lanjutGantiBtn').onclick = () => {
-const lama = getAdmin();
+const lama = getAkunAktif();
 const ou = $('oldUser').value.trim();
 const op = $('oldPass').value;
 if (ou !== lama.user || op !== lama.pass) {
@@ -1099,7 +1230,7 @@ $('langkahLama').style.display = 'none';
 $('langkahBaru').style.display = 'block';
 };
 $('saveAdminBtn').onclick = () => {
-const lama = getAdmin();
+const lama = getAkunAktif();
 const ou = $('oldUser').value.trim();
 const op = $('oldPass').value;
 if (ou !== lama.user || op !== lama.pass) {
@@ -1112,14 +1243,15 @@ if (!u || p.length < 6) {
 alert('Username wajib diisi & password minimal 6 karakter.');
 return;
 }
-if (!confirm('Ganti username & password admin? Anda harus login ulang.')) {
+if (!confirm('Ganti username & password? Anda harus login ulang.')) {
 return;
 }
-localStorage.setItem(ADMIN_KEY, JSON.stringify({
+localStorage.setItem(getRole() === 'biasa' ? BIASA_KEY : ADMIN_KEY, JSON.stringify({
 user: u,
 pass: p
 }));
 sessionStorage.removeItem(SESSION_KEY);
+sessionStorage.removeItem(ROLE_KEY);
 alert('Berhasil! Silakan login dengan akun baru.');
 location.reload();
 };
@@ -1180,6 +1312,7 @@ if (n === 'list') {
 setDaftar(daftarJenis);
 }
 if (n === 'admin') {
+aturRole();
 renderPerangkat();
 }
 scrollTo(0, 0);
@@ -1697,6 +1830,20 @@ perangkat = snapshot.docs.map(doc => doc.data());
 renderPerangkat();
 }, err => {
 alert('Gagal membaca perangkat: ' + err.message);
+});
+db.collection('perangkat').doc(deviceId).onSnapshot(doc => {
+let data = doc.data();
+let ayeunaDiblokir = !!(data && data.diblokir);
+if (ayeunaDiblokir && !diblokir) {
+diblokir = true;
+sessionStorage.removeItem(SESSION_KEY);
+sessionStorage.removeItem(ROLE_KEY);
+sessionStorage.removeItem('arsipTamu');
+$('blokirOverlay').style.display = 'flex';
+} else if (!ayeunaDiblokir && diblokir) {
+diblokir = false;
+location.reload();
+}
 });
 addEventListener('resize', () => {
 if ($('homePage').classList.contains('active')) {
