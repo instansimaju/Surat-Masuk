@@ -1654,20 +1654,20 @@ function kopSurat() {
 return '';
 }
 function gayaCetak() {
-return '@page{size:A4 portrait;margin:10mm}' +
+return '@page{size:A4 portrait;margin:5mm}' +
 '*{box-sizing:border-box;-webkit-print-color-adjust:exact;print-color-adjust:exact}' +
 ':root{color-scheme:light only}' +
 'html,body{margin:0;padding:0;width:100%;background:#fff !important;color:#000 !important}' +
-'body{font-family:Arial,sans-serif;line-height:1.6;font-size:16px;padding:16px;max-width:210mm;margin:0 auto;display:flex;flex-direction:column;min-height:calc(100vh - 32px);background:#fff !important}' +
+'body{font-family:Arial,sans-serif;line-height:1.6;font-size:16px;padding:10px;max-width:210mm;margin:0 auto;display:flex;flex-direction:column;min-height:calc(100vh - 20px);background:#fff !important}' +
 'h3{text-align:center;margin:0 0 20px;font-size:22px;color:#000}' +
-'.empat{display:grid;grid-template-columns:1fr 1fr;gap:10px 24px;width:100%}' +
+'.empat{display:grid;grid-template-columns:1fr 72mm;gap:10px 10px;width:100%}' +
 '.empat div{word-break:break-word;color:#000}' +
-'.empat div:nth-child(even){justify-self:end;text-align:left;width:65mm;max-width:100%}' +
+'.empat div:nth-child(even){justify-self:end;margin-left:auto;text-align:left;width:72mm;max-width:72mm;min-width:72mm}' +
 '.keterangan{text-align:center;margin-top:20px;word-break:break-word;color:#000}' +
 '.foto{text-align:center;margin-top:20px;width:100%;flex:1;min-height:0;display:flex;align-items:center;justify-content:center}' +
 '.foto img{display:block;margin:0 auto;max-width:100%;max-height:100%;width:auto;height:auto;object-fit:contain}' +
 '.ttd{margin-top:20px;text-align:right;word-break:break-word;color:#000}' +
-'@media print{html,body{background:#fff !important}body{padding:0;max-width:none;font-size:14pt;height:277mm;min-height:277mm}h3{font-size:18pt}}';
+'@media print{html,body{background:#fff !important}body{padding:0;max-width:none;font-size:14pt;height:287mm;min-height:287mm}h3{font-size:18pt}}';
 }
 function printLetter(id) {
 let x = letters.find(y => y.id === id);
