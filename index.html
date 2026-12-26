@@ -495,10 +495,7 @@ Surat Keluar KUA Jatinunggal
 </div>
 <div style="margin:0 8px 12px">
 <span class="admin-badge">
-● <span id="roleLabel">ADMIN</span>:
-<span id="adminName">
-admin
-</span>
+● <span id="roleLabel">Admin</span>
 </span>
 </div>
 <nav class="nav">
@@ -853,7 +850,7 @@ Password Lama *
 <div class="pass-wrap">
 <input id="oldPass" type="password" placeholder="Password lama">
 <button type="button" class="eye-btn" onclick="togglePass('oldPass',this)">
-👁️
+🙈
 </button>
 </div>
 </div>
@@ -881,7 +878,7 @@ Password Baru
 <div class="pass-wrap">
 <input id="newPass" type="password" placeholder="Minimal 6 karakter">
 <button type="button" class="eye-btn" onclick="togglePass('newPass',this)">
-👁️
+🙈
 </button>
 </div>
 </div>
@@ -1136,9 +1133,7 @@ return getRole() === 'biasa' ? getBiasa() : getAdmin();
 }
 function aturRole() {
 let role = getRole();
-let akun = getAkunAktif();
-$('roleLabel').textContent = role === 'biasa' ? 'BIASA' : 'ADMIN';
-$('adminName').textContent = akun.user;
+$('roleLabel').textContent = role === 'biasa' ? 'Pengguna' : 'Admin';
 $('kartuPerangkat').style.display = role === 'biasa' ? 'none' : 'block';
 }
 function checkLogin() {
@@ -1154,8 +1149,7 @@ if (!modeTamu) {
 return;
 }
 $('loginOverlay').style.display = 'none';
-$('roleLabel').textContent = 'TAMU';
-$('adminName').textContent = 'Tamu';
+$('roleLabel').textContent = 'Tamu';
 document.querySelectorAll('.nav button').forEach(b => {
 if (b.dataset.page && b.dataset.page !== 'list') {
 b.style.display = 'none';
