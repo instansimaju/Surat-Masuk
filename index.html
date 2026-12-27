@@ -468,12 +468,12 @@ Arsip Surat KUA Jatinunggal
 <label style="text-align:left">
 Username
 </label>
-<input id="loginUser" placeholder="admin" autocomplete="username">
+<input id="loginUser" placeholder="Username" autocomplete="username">
 <label style="text-align:left">
 Password
 </label>
 <div class="pass-wrap">
-<input id="loginPass" type="password" placeholder="••••••••" autocomplete="current-password">
+<input id="loginPass" type="password" placeholder="Password" autocomplete="current-password">
 <button type="button" class="eye-btn" onclick="togglePass('loginPass',this)">
 🙈
 </button>
@@ -839,14 +839,14 @@ Ganti Username dan Password
 <label>
 Username Lama *
 </label>
-<input id="oldUser" placeholder="Username lama">
+<input id="oldUser" placeholder="Username">
 </div>
 <div>
 <label>
 Password Lama *
 </label>
 <div class="pass-wrap">
-<input id="oldPass" type="password" placeholder="Password lama">
+<input id="oldPass" type="password" placeholder="Password">
 <button type="button" class="eye-btn" onclick="togglePass('oldPass',this)">
 👁️
 </button>
@@ -867,14 +867,14 @@ Lanjut
 <label>
 Username Baru
 </label>
-<input id="newUser" placeholder="admin">
+<input id="newUser" placeholder="Username">
 </div>
 <div>
 <label>
 Password Baru
 </label>
 <div class="pass-wrap">
-<input id="newPass" type="password" placeholder="Minimal 6 karakter">
+<input id="newPass" type="password" placeholder="Password">
 <button type="button" class="eye-btn" onclick="togglePass('newPass',this)">
 👁️
 </button>
@@ -943,8 +943,8 @@ firebase.initializeApp(firebaseConfig);
 const db = firebase.firestore();
 const KEY = 'arsipSuratKeluar_v2';
 const MASUK_KEY = 'arsipSuratMasuk_v1';
-const ADMIN_KEY = 'arsipAdmin_v1';
-const BIASA_KEY = 'arsipBiasa_v1';
+const ADMIN_KEY = 'arsipAdmin_v2';
+const BIASA_KEY = 'arsipBiasa_v2';
 const SESSION_KEY = 'arsipAdminSession';
 const ROLE_KEY = 'arsipRole';
 const MIGRASI_KEY = 'arsipMigrasiFirebase_v1';
@@ -1175,21 +1175,21 @@ btn.textContent = show ? '👁️' : '🙈';
 }
 function getAdmin() {
 try {
-return JSON.parse(localStorage.getItem(ADMIN_KEY) || '{"user":"admin","pass":"admin123"}');
+return JSON.parse(localStorage.getItem(ADMIN_KEY) || '{"user":"kua","pass":"sukses"}');
 } catch(e) {
 return {
-user: 'admin',
-pass: 'admin123'
+user: 'kua',
+pass: 'sukses'
 };
 }
 }
 function getBiasa() {
 try {
-return JSON.parse(localStorage.getItem(BIASA_KEY) || '{"user":"pengguna","pass":"pengguna123"}');
+return JSON.parse(localStorage.getItem(BIASA_KEY) || '{"user":"kua","pass":"Jatinunggal"}');
 } catch(e) {
 return {
-user: 'pengguna',
-pass: 'pengguna123'
+user: 'kua',
+pass: 'Jatinunggal'
 };
 }
 }
@@ -1663,10 +1663,10 @@ return '@page{size:A4 portrait;margin:5mm}' +
 '.empat{display:grid;grid-template-columns:1fr 72mm;gap:10px 10px;width:100%}' +
 '.empat div{word-break:break-word;color:#000}' +
 '.empat div:nth-child(even){justify-self:end;margin-left:auto;text-align:left;width:72mm;max-width:72mm;min-width:72mm}' +
-'.keterangan{text-align:center;margin-top:20px;word-break:break-word;color:#000}' +
-'.foto{text-align:center;margin-top:20px;width:100%;flex:1;min-height:0;display:flex;align-items:center;justify-content:center}' +
-'.foto img{display:block;margin:0 auto;max-width:100%;max-height:100%;width:auto;height:auto;object-fit:contain}' +
-'.ttd{margin-top:20px;text-align:right;word-break:break-word;color:#000}' +
+'.keterangan{text-align:left;margin-top:20px;word-break:break-word;color:#000}' +
+'.foto{text-align:center;margin:20px auto 0;width:100%;flex:1;min-height:0;display:flex;align-items:center;justify-content:center}' +
+'.foto img{display:block;margin:0 auto;width:100%;height:100%;max-width:100%;max-height:100%;object-fit:contain}' +
+'.ttd{margin-top:auto;padding-top:20px;text-align:right;word-break:break-word;color:#000}' +
 '@media print{html,body{background:#fff !important}body{padding:0;max-width:none;font-size:14pt;height:287mm;min-height:287mm}h3{font-size:18pt}}';
 }
 function printLetter(id) {
