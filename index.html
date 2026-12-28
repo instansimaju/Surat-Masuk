@@ -196,6 +196,14 @@ border: 1px solid #cbd5e1;
 border-radius: 8px;
 font: inherit;
 }
+select {
+width: 100%;
+padding: 11px;
+border: 1px solid #cbd5e1;
+border-radius: 8px;
+font: inherit;
+background: #fff;
+}
 textarea {
 width: 100%;
 padding: 11px;
@@ -313,6 +321,15 @@ margin: 0 0 18px;
 .login-box input {
 text-align: center;
 }
+.diri-box {
+text-align: left;
+}
+.diri-box h2 {
+text-align: center;
+}
+.diri-box input {
+text-align: left;
+}
 .login-error {
 color: #b42318;
 font-size: 13px;
@@ -373,7 +390,7 @@ padding: 16px;
 background: #fff;
 width: 100%;
 max-width: 400px;
-max-height: 80vh;
+max-height: 85vh;
 overflow-y: auto;
 border-radius: 16px;
 padding: 22px;
@@ -387,6 +404,193 @@ font-size: 18px;
 padding: 10px 0;
 border-bottom: 1px solid #eee;
 font-size: 14px;
+}
+.pengguna-detail {
+display: flex;
+align-items: flex-start;
+gap: 10px;
+text-align: left;
+}
+.titik-status {
+flex-shrink: 0;
+width: 18px;
+text-align: center;
+line-height: 1.5;
+}
+.isi-pengguna {
+flex: 1;
+min-width: 0;
+text-align: left;
+line-height: 1.5;
+}
+.isi-pengguna .baris-pengguna {
+text-align: left;
+word-break: break-word;
+}
+.profil-wa {
+background: #fff;
+}
+.foto-profil-wrap {
+position: relative;
+width: 170px;
+height: 170px;
+margin: 10px auto 28px;
+}
+.foto-profil {
+width: 170px;
+height: 170px;
+border-radius: 50%;
+object-fit: cover;
+background: #e8eef5;
+display: block;
+}
+.foto-kosong {
+width: 170px;
+height: 170px;
+border-radius: 50%;
+background: #e8eef5;
+display: flex;
+align-items: center;
+justify-content: center;
+font-size: 80px;
+}
+.tombol-kamera {
+position: absolute;
+right: 2px;
+bottom: 2px;
+width: 52px;
+height: 52px;
+border: 0;
+border-radius: 50%;
+background: #075e54;
+color: #fff;
+font-size: 24px;
+cursor: pointer;
+box-shadow: 0 3px 10px rgba(0,0,0,.25);
+}
+.baris-diri {
+padding: 16px 2px;
+border-bottom: 1px solid #e2e8f0;
+}
+.lihat-diri {
+display: flex;
+align-items: center;
+gap: 18px;
+}
+.ikon-diri {
+font-size: 24px;
+width: 28px;
+text-align: center;
+flex-shrink: 0;
+}
+.isi-diri {
+flex: 1;
+min-width: 0;
+}
+.judul-diri {
+font-size: 18px;
+font-weight: bold;
+}
+.nilai-diri {
+font-size: 16px;
+color: #64748b;
+margin-top: 3px;
+word-break: break-word;
+}
+.edit-pinggir {
+flex-shrink: 0;
+width: 42px;
+height: 42px;
+border: 0;
+border-radius: 50%;
+background: transparent;
+color: #000;
+font-size: 20px;
+cursor: pointer;
+filter: grayscale(1) contrast(2) brightness(.55);
+}
+.edit-pinggir:hover {
+background: #eaf3fb;
+}
+.edit-diri {
+display: none;
+}
+.edit-diri b {
+display: block;
+font-size: 18px;
+margin-bottom: 8px;
+}
+.edit-diri input {
+font-size: 17px;
+}
+.edit-diri select {
+font-size: 17px;
+}
+.menu-foto-overlay {
+position: fixed;
+inset: 0;
+background: rgba(0,0,0,.5);
+display: none;
+align-items: flex-end;
+justify-content: center;
+z-index: 999;
+}
+.menu-foto {
+background: #fff;
+color: #172033;
+width: 100%;
+max-width: 500px;
+border-radius: 18px 18px 0 0;
+padding: 14px 18px 30px;
+}
+.kepala-menu-foto {
+display: flex;
+align-items: center;
+justify-content: space-between;
+margin-bottom: 22px;
+}
+.kepala-menu-foto h3 {
+margin: 0;
+font-size: 18px;
+}
+.tombol-menu-foto {
+width: 42px;
+height: 42px;
+border: 0;
+border-radius: 50%;
+background: transparent;
+color: #12385d;
+font-size: 22px;
+cursor: pointer;
+}
+.tombol-menu-foto:hover {
+background: #eaf3fb;
+}
+.pilihan-foto {
+display: flex;
+gap: 34px;
+padding: 0 8px;
+}
+.pilihan-foto button {
+border: 0;
+background: transparent;
+color: #172033;
+font-size: 15px;
+cursor: pointer;
+text-align: center;
+padding: 0;
+}
+.lingkaran-foto {
+width: 62px;
+height: 62px;
+border-radius: 50%;
+border: 1px solid #cbd5e1;
+background: #fff;
+display: flex;
+align-items: center;
+justify-content: center;
+font-size: 28px;
+margin: 0 auto 8px;
 }
 @media (max-width: 760px) {
 .side {
@@ -510,7 +714,7 @@ Password
 <div class="pass-wrap">
 <input id="loginPass" type="password" placeholder="Password" autocomplete="current-password">
 <button type="button" class="eye-btn" onclick="togglePass('loginPass',this)">
-🙈
+  🙈
 </button>
 </div>
 <div class="login-error" id="loginError">
@@ -534,6 +738,153 @@ Perangkat
 <button class="btn alt" type="button" onclick="tutupDaftarPerangkat()" style="width:100%;margin-top:16px">
 Tutup
 </button>
+</div>
+</div>
+<div class="menu-foto-overlay" id="menuFoto" onclick="if(event.target===this)tutupMenuFoto()">
+<div class="menu-foto">
+<div class="kepala-menu-foto">
+<button type="button" class="tombol-menu-foto" onclick="tutupMenuFoto()" title="Tutup">
+✕
+</button>
+<h3>
+Foto profil
+</h3>
+<button type="button" class="tombol-menu-foto" onclick="hapusFotoProfil()" title="Hapus foto profil">
+🗑️
+</button>
+</div>
+<div class="pilihan-foto">
+<button type="button" onclick="pilihKamera()">
+<div class="lingkaran-foto">
+📷
+</div>
+Kamera
+</button>
+<button type="button" onclick="pilihGaleri()">
+<div class="lingkaran-foto">
+🖼️
+</div>
+Galeri
+</button>
+</div>
+</div>
+</div>
+<input id="fotoKamera" type="file" accept="image/*" capture="environment" style="display:none">
+<input id="fotoGaleri" type="file" accept="image/*" style="display:none">
+<div class="login-overlay" id="modalDataDiri" style="display:none">
+<div class="login-box diri-box">
+<div style="font-size:42px;text-align:center">
+👤
+</div>
+<h2 id="judulDataDiri">
+Data Diri
+</h2>
+<form id="dataDiriForm">
+<label>
+Nama *
+</label>
+<input id="diriNama" required placeholder="Nama lengkap">
+<label>
+Instansi *
+</label>
+<input id="diriInstansi" required placeholder="Nama instansi">
+<label>
+Jabatan *
+</label>
+<select id="diriJabatanPilih" required onchange="cekJabatanLainnya()">
+<option value="">
+Pilih jabatan
+</option>
+<option>
+Kepala KUA
+</option>
+<option>
+Penghulu
+</option>
+<option>
+Penyuluh Agama Islam
+</option>
+<option>
+Administrasi
+</option>
+<option>
+Operator Layanan Operasional
+</option>
+<option>
+Penata Layanan Operasional
+</option>
+<option>
+Pengadministrasi Perkantoran
+</option>
+<option>
+Lainnya
+</option>
+</select>
+<input id="diriJabatanLainnya" placeholder="Tulis jabatan" style="display:none;margin-top:8px">
+<div class="actions">
+<button class="btn" type="submit" style="flex:1">
+Simpan
+</button>
+<button class="btn alt" type="button" id="batalDataDiriBtn" onclick="tutupDataDiri()" style="display:none;flex:1">
+Batal
+</button>
+</div>
+</form>
+</div>
+</div>
+<div class="modal-overlay" id="modalGantiAkun" onclick="if(event.target===this)tutupGantiAkun()">
+<div class="modal-box">
+<h2>
+Ganti Akun
+</h2>
+<div id="langkahLama">
+<label>
+Username Lama *
+</label>
+<input id="oldUser" placeholder="Username">
+<label>
+Password Lama *
+</label>
+<div class="pass-wrap">
+<input id="oldPass" type="password" placeholder="Password">
+<button type="button" class="eye-btn" onclick="togglePass('oldPass',this)">
+🙈
+</button>
+</div>
+<div class="login-error" id="gantiError">
+</div>
+<div class="actions">
+<button class="btn" type="button" id="lanjutGantiBtn">
+Lanjut
+</button>
+<button class="btn alt" type="button" onclick="tutupGantiAkun()">
+Batal
+</button>
+</div>
+</div>
+<div id="langkahBaru" style="display:none">
+<label>
+Username Baru
+</label>
+<input id="newUser" placeholder="Username">
+<label>
+Password Baru
+</label>
+<div class="pass-wrap">
+<input id="newPass" type="password" placeholder="Password">
+<button type="button" class="eye-btn" onclick="togglePass('newPass',this)">
+🙈
+</button>
+</div>
+<div class="actions">
+<button class="btn" type="button" id="saveAdminBtn">
+Simpan Username &amp; Password Baru
+</button>
+<button class="btn alt" type="button" onclick="tutupGantiAkun()">
+Batal
+</button>
+</div>
+</div>
 </div>
 </div>
 <aside class="side">
@@ -820,9 +1171,6 @@ Belum ada surat yang tersimpan.
 <button class="btn" onclick="printBulanLetters()">
 Cetak Per Bulan
 </button>
-<button class="btn alt" onclick="printAllLetters()">
-Cetak Semua Surat
-</button>
 </div>
 </div>
 <div id="wrapDaftarMasuk" style="display:none">
@@ -864,77 +1212,139 @@ Belum ada surat masuk yang tersimpan.
 <div class="actions">
 <input type="month" id="bulanMasuk" style="width:auto">
 <button class="btn" onclick="printBulanMasuk()">
-Cetak Per Bulan
-</button>
-<button class="btn alt" onclick="printAllMasuk()">
-Cetak Semua Surat
+Cetak
 </button>
 </div>
 </div>
 </section>
 </section>
 <section class="page" id="adminPage">
-<section class="card">
-<h2>
-👤 Profil
-</h2>
-<p class="muted">
-Hanya yang login bisa membuka halaman ini. Semua aksi di bawah butuh konfirmasi.
-</p>
-<div id="wrapGanti">
-<h2 style="margin-top:22px">
-Ganti Username dan Password
-</h2>
-<div id="langkahLama">
-<div class="formgrid">
-<div>
-<label>
-Username Lama *
-</label>
-<input id="oldUser" placeholder="Username">
+<section class="card profil-wa">
+<div class="foto-profil-wrap">
+<div class="foto-kosong" id="fotoKosong">
+👤
+</div>
+<img class="foto-profil" id="fotoProfil" style="display:none">
+<button class="tombol-kamera" type="button" onclick="bukaMenuFoto()" title="Ganti foto profil">
+📷
+</button>
 </div>
 <div>
-<label>
-Password Lama *
-</label>
-<div class="pass-wrap">
-<input id="oldPass" type="password" placeholder="Password">
-<button type="button" class="eye-btn" onclick="togglePass('oldPass',this)">
-🙈
+<div class="baris-diri">
+<div class="lihat-diri" id="lihatNama">
+<div class="ikon-diri">
+👤
+</div>
+<div class="isi-diri">
+<div class="judul-diri">
+Nama
+</div>
+<div class="nilai-diri" id="profilNama">
+-
+</div>
+</div>
+<button class="edit-pinggir" type="button" onclick="editBaris('nama')" title="Edit">
+✏️
+</button>
+</div>
+<div class="edit-diri" id="editNama">
+<b>Nama:</b>
+<input id="inputNama" placeholder="Nama lengkap">
+<div class="actions">
+<button class="btn" type="button" onclick="simpanBaris('nama')">
+Simpan
+</button>
+<button class="btn alt" type="button" onclick="batalBaris('nama')">
+Batal
 </button>
 </div>
 </div>
-<div class="full">
-<div class="login-error" id="gantiError">
 </div>
-<button class="btn" type="button" id="lanjutGantiBtn">
-Lanjut
+<div class="baris-diri">
+<div class="lihat-diri" id="lihatInstansi">
+<div class="ikon-diri">
+🏢
+</div>
+<div class="isi-diri">
+<div class="judul-diri">
+Instansi
+</div>
+<div class="nilai-diri" id="profilInstansi">
+-
+</div>
+</div>
+<button class="edit-pinggir" type="button" onclick="editBaris('instansi')" title="Edit">
+✏️
+</button>
+</div>
+<div class="edit-diri" id="editInstansi">
+<b>Instansi:</b>
+<input id="inputInstansi" placeholder="Nama instansi">
+<div class="actions">
+<button class="btn" type="button" onclick="simpanBaris('instansi')">
+Simpan
+</button>
+<button class="btn alt" type="button" onclick="batalBaris('instansi')">
+Batal
 </button>
 </div>
 </div>
 </div>
-<div id="langkahBaru" style="display:none">
-<div class="formgrid">
-<div>
-<label>
-Username Baru
-</label>
-<input id="newUser" placeholder="Username">
+<div class="baris-diri">
+<div class="lihat-diri" id="lihatJabatan">
+<div class="ikon-diri">
+💼
 </div>
-<div>
-<label>
-Password Baru
-</label>
-<div class="pass-wrap">
-<input id="newPass" type="password" placeholder="Password">
-<button type="button" class="eye-btn" onclick="togglePass('newPass',this)">
-🙈
+<div class="isi-diri">
+<div class="judul-diri">
+Jabatan
+</div>
+<div class="nilai-diri" id="profilJabatan">
+-
+</div>
+</div>
+<button class="edit-pinggir" type="button" onclick="editBaris('jabatan')" title="Edit">
+✏️
 </button>
 </div>
-</div>
-<div class="full">
-<button class="btn" type="button" id="saveAdminBtn">
-Simpan Username &amp; Password Baru
+<div class="edit-diri" id="editJabatan">
+<b>Jabatan:</b>
+<select id="inputJabatanPilih" onchange="cekJabatanLainnyaProfil()">
+<option value="">
+Pilih jabatan
+</option>
+<option>
+Kepala KUA
+</option>
+<option>
+Penghulu
+</option>
+<option>
+Penyuluh Agama Islam
+</option>
+<option>
+Administrasi
+</option>
+<option>
+Operator Layanan Operasional
+</option>
+<option>
+Penata Layanan Operasional
+</option>
+<option>
+Pengadministrasi Perkantoran
+</option>
+<option>
+Lainnya
+</option>
+</select>
+<input id="inputJabatanLainnya" placeholder="Tulis jabatan" style="display:none;margin-top:8px">
+<div class="actions">
+<button class="btn" type="button" onclick="simpanBaris('jabatan')">
+Simpan
+</button>
+<button class="btn alt" type="button" onclick="batalBaris('jabatan')">
+Batal
 </button>
 </div>
 </div>
@@ -1000,6 +1410,18 @@ const BIASA_KEY = 'arsipBiasa_v2';
 const SESSION_KEY = 'arsipAdminSession';
 const ROLE_KEY = 'arsipRole';
 const MIGRASI_KEY = 'arsipMigrasiFirebase_v1';
+const DIRI_KEY = 'arsipDataDiri_v1';
+const FOTO_KEY = 'arsipFotoProfil_v1';
+const BIODATA_KEY = 'arsipBiodataSession';
+const DAFTAR_JABATAN = [
+'Kepala KUA',
+'Penghulu',
+'Penyuluh Agama Islam',
+'Administrasi',
+'Operator Layanan Operasional',
+'Penata Layanan Operasional',
+'Pengadministrasi Perkantoran'
+];
 let letters = [];
 let masuk = [];
 let perangkat = [];
@@ -1094,7 +1516,18 @@ return model + ' · ' + browser;
 }
 return os + ' · ' + browser;
 }
+function browserTina(x) {
+let nama = x.nama || '';
+let bagian = nama.split(' · ');
+return bagian[bagian.length - 1] || 'Chrome';
+}
 function namaTampil(x) {
+if (x.namaDiri && !x.tamu) {
+return x.namaDiri + ' · ' + browserTina(x);
+}
+if (x.tamu) {
+return 'Tamu · ' + browserTina(x);
+}
 let nama = x.nama || '';
 if (nama.startsWith('Perangkat lain · ')) {
 return nama.replace('Perangkat lain · ', '');
@@ -1104,16 +1537,297 @@ return nama.replace('Android · ', '');
 }
 return nama;
 }
+function buatDetailPengguna(x) {
+let online = Date.now() - x.terakhir < 60000;
+let wrap = document.createElement('div');
+wrap.className = 'pengguna-detail';
+let titik = document.createElement('div');
+titik.className = 'titik-status';
+titik.textContent = online ? '🟢' : '⚪';
+let isi = document.createElement('div');
+isi.className = 'isi-pengguna';
+let nama = x.tamu ? 'Tamu' : (x.namaDiri || 'Tanpa nama');
+let baris1 = document.createElement('div');
+baris1.className = 'baris-pengguna';
+let b = document.createElement('b');
+b.textContent = nama + ' · ' + browserTina(x) + (x.id === deviceId ? ' (Perangkat ini)' : '');
+baris1.append(b);
+let baris2 = document.createElement('div');
+baris2.className = 'baris-pengguna muted';
+baris2.textContent = 'Instansi: ' + (!x.tamu && x.instansi ? x.instansi : '-');
+let baris3 = document.createElement('div');
+baris3.className = 'baris-pengguna muted';
+baris3.textContent = 'Jabatan: ' + (!x.tamu && (x.jabatan || x.bidang) ? (x.jabatan || x.bidang) : '-');
+isi.append(baris1, baris2, baris3);
+wrap.append(titik, isi);
+return wrap;
+}
+function getDataDiri() {
+try {
+let d = JSON.parse(localStorage.getItem(DIRI_KEY) || 'null');
+if (d && !d.jabatan && d.bidang) {
+d.jabatan = d.bidang;
+}
+return d;
+} catch(e) {
+return null;
+}
+}
+function tampilFotoProfil() {
+let foto = localStorage.getItem(FOTO_KEY) || '';
+if (foto) {
+$('fotoProfil').src = foto;
+$('fotoProfil').style.display = 'block';
+$('fotoKosong').style.display = 'none';
+} else {
+$('fotoProfil').style.display = 'none';
+$('fotoKosong').style.display = 'flex';
+}
+}
+function tampilDataDiri() {
+let d = getDataDiri();
+$('profilNama').textContent = d && d.nama ? d.nama : '-';
+$('profilInstansi').textContent = d && d.instansi ? d.instansi : '-';
+$('profilJabatan').textContent = d && d.jabatan ? d.jabatan : '-';
+tampilFotoProfil();
+}
+function bukaMenuFoto() {
+$('menuFoto').style.display = 'flex';
+}
+function tutupMenuFoto() {
+$('menuFoto').style.display = 'none';
+}
+function pilihKamera() {
+tutupMenuFoto();
+$('fotoKamera').click();
+}
+function pilihGaleri() {
+tutupMenuFoto();
+$('fotoGaleri').click();
+}
+async function hapusFotoProfil() {
+if (!localStorage.getItem(FOTO_KEY)) {
+tutupMenuFoto();
+return;
+}
+if (!confirm('Hapus foto profil?')) {
+return;
+}
+localStorage.removeItem(FOTO_KEY);
+tampilFotoProfil();
+tutupMenuFoto();
+await db.collection('perangkat').doc(deviceId).set({
+id: deviceId,
+fotoProfil: '',
+terakhir: Date.now()
+}, {
+merge: true
+});
+}
+async function simpanFotoProfil(file) {
+if (!file) {
+return;
+}
+let url = URL.createObjectURL(file);
+let img = new Image();
+img.onload = async () => {
+let ukuran = 400;
+let canvas = document.createElement('canvas');
+canvas.width = ukuran;
+canvas.height = ukuran;
+let ctx = canvas.getContext('2d');
+let sisi = Math.min(img.width, img.height);
+let x = (img.width - sisi) / 2;
+let y = (img.height - sisi) / 2;
+ctx.drawImage(img, x, y, sisi, sisi, 0, 0, ukuran, ukuran);
+let hasil = canvas.toDataURL('image/jpeg', 0.85);
+URL.revokeObjectURL(url);
+localStorage.setItem(FOTO_KEY, hasil);
+tampilFotoProfil();
+await db.collection('perangkat').doc(deviceId).set({
+id: deviceId,
+fotoProfil: hasil,
+terakhir: Date.now()
+}, {
+merge: true
+});
+};
+img.onerror = () => {
+URL.revokeObjectURL(url);
+alert('Foto tidak bisa dibuka.');
+};
+img.src = url;
+}
+$('fotoKamera').onchange = e => {
+simpanFotoProfil(e.target.files[0]);
+e.target.value = '';
+};
+$('fotoGaleri').onchange = e => {
+simpanFotoProfil(e.target.files[0]);
+e.target.value = '';
+};
+function cekJabatanLainnya() {
+let lainnya = $('diriJabatanPilih').value === 'Lainnya';
+$('diriJabatanLainnya').style.display = lainnya ? 'block' : 'none';
+$('diriJabatanLainnya').required = lainnya;
+}
+function cekJabatanLainnyaProfil() {
+let lainnya = $('inputJabatanPilih').value === 'Lainnya';
+$('inputJabatanLainnya').style.display = lainnya ? 'block' : 'none';
+}
+function editBaris(bidang) {
+let d = getDataDiri() || {};
+['nama', 'instansi', 'jabatan'].forEach(x => batalBaris(x));
+if (bidang === 'nama') {
+$('inputNama').value = d.nama || '';
+}
+if (bidang === 'instansi') {
+$('inputInstansi').value = d.instansi || '';
+}
+if (bidang === 'jabatan') {
+if (d.jabatan && DAFTAR_JABATAN.includes(d.jabatan)) {
+$('inputJabatanPilih').value = d.jabatan;
+$('inputJabatanLainnya').value = '';
+} else if (d.jabatan) {
+$('inputJabatanPilih').value = 'Lainnya';
+$('inputJabatanLainnya').value = d.jabatan;
+} else {
+$('inputJabatanPilih').value = '';
+$('inputJabatanLainnya').value = '';
+}
+cekJabatanLainnyaProfil();
+}
+let gede = bidang.charAt(0).toUpperCase() + bidang.slice(1);
+$('lihat' + gede).style.display = 'none';
+$('edit' + gede).style.display = 'block';
+}
+function batalBaris(bidang) {
+let gede = bidang.charAt(0).toUpperCase() + bidang.slice(1);
+$('lihat' + gede).style.display = 'flex';
+$('edit' + gede).style.display = 'none';
+}
+async function simpanBaris(bidang) {
+let d = getDataDiri() || {
+nama: '',
+instansi: '',
+jabatan: ''
+};
+if (bidang === 'nama') {
+d.nama = $('inputNama').value.trim();
+}
+if (bidang === 'instansi') {
+d.instansi = $('inputInstansi').value.trim();
+}
+if (bidang === 'jabatan') {
+d.jabatan = $('inputJabatanPilih').value === 'Lainnya' ? $('inputJabatanLainnya').value.trim() : $('inputJabatanPilih').value;
+}
+if (!d[bidang]) {
+alert('Tidak boleh kosong.');
+return;
+}
+localStorage.setItem(DIRI_KEY, JSON.stringify(d));
+tampilDataDiri();
+batalBaris(bidang);
+await db.collection('perangkat').doc(deviceId).set({
+id: deviceId,
+nama: namaPerangkat(),
+namaDiri: d.nama,
+instansi: d.instansi,
+jabatan: d.jabatan,
+tamu: false,
+terakhir: Date.now()
+}, {
+merge: true
+});
+}
+function bukaDataDiri(edit) {
+let d = getDataDiri();
+$('judulDataDiri').textContent = edit ? 'Edit Data Diri' : 'Data Diri';
+$('diriNama').value = d && d.nama ? d.nama : '';
+$('diriInstansi').value = d && d.instansi ? d.instansi : '';
+if (d && d.jabatan && DAFTAR_JABATAN.includes(d.jabatan)) {
+$('diriJabatanPilih').value = d.jabatan;
+$('diriJabatanLainnya').value = '';
+} else if (d && d.jabatan) {
+$('diriJabatanPilih').value = 'Lainnya';
+$('diriJabatanLainnya').value = d.jabatan;
+} else {
+$('diriJabatanPilih').value = '';
+$('diriJabatanLainnya').value = '';
+}
+cekJabatanLainnya();
+$('batalDataDiriBtn').style.display = edit ? 'block' : 'none';
+$('modalDataDiri').style.display = 'flex';
+}
+function tutupDataDiri() {
+$('modalDataDiri').style.display = 'none';
+}
+function cekDataDiri() {
+if (modeTamu) {
+return;
+}
+if (sessionStorage.getItem(SESSION_KEY) !== '1') {
+return;
+}
+if (sessionStorage.getItem(BIODATA_KEY) === '1') {
+return;
+}
+bukaDataDiri(false);
+}
+$('dataDiriForm').onsubmit = async e => {
+e.preventDefault();
+let jabatan = $('diriJabatanPilih').value === 'Lainnya' ? $('diriJabatanLainnya').value.trim() : $('diriJabatanPilih').value;
+let d = {
+nama: $('diriNama').value.trim(),
+instansi: $('diriInstansi').value.trim(),
+jabatan: jabatan
+};
+if (!d.nama || !d.instansi || !d.jabatan) {
+return;
+}
+localStorage.setItem(DIRI_KEY, JSON.stringify(d));
+sessionStorage.setItem(BIODATA_KEY, '1');
+tampilDataDiri();
+tutupDataDiri();
+await db.collection('perangkat').doc(deviceId).set({
+id: deviceId,
+nama: namaPerangkat(),
+namaDiri: d.nama,
+instansi: d.instansi,
+jabatan: d.jabatan,
+tamu: false,
+terakhir: Date.now()
+}, {
+merge: true
+});
+};
+function bukaGantiAkun() {
+$('langkahLama').style.display = 'block';
+$('langkahBaru').style.display = 'none';
+$('gantiError').textContent = '';
+$('modalGantiAkun').style.display = 'flex';
+}
+function tutupGantiAkun() {
+$('modalGantiAkun').style.display = 'none';
+}
 async function catatPerangkat() {
 if (diblokir) {
 return;
 }
-await db.collection('perangkat').doc(deviceId).set({
+let d = getDataDiri();
+let data = {
 id: deviceId,
 nama: namaPerangkat(),
+tamu: modeTamu,
 terakhir: Date.now(),
 userAgent: navigator.userAgent
-}, {
+};
+if (d && !modeTamu) {
+data.namaDiri = d.nama;
+data.instansi = d.instansi;
+data.jabatan = d.jabatan;
+}
+await db.collection('perangkat').doc(deviceId).set(data, {
 merge: true
 });
 }
@@ -1160,8 +1874,7 @@ $('isiModalPerangkat').textContent = 'Belum ada perangkat.';
 list.forEach(x => {
 let d = document.createElement('div');
 d.className = 'nama-perangkat';
-let tanda = modalJenis === 'online' ? '' : (ayeuna - x.terakhir < 60000 ? '🟢 ' : '⚪ ');
-d.textContent = tanda + namaTampil(x) + (x.id === deviceId ? ' (Perangkat ini)' : '');
+d.append(buatDetailPengguna(x));
 $('isiModalPerangkat').append(d);
 });
 }
@@ -1192,14 +1905,14 @@ $('deviceList').textContent = 'Belum ada perangkat lain tertaut.';
 list.forEach(x => {
 let d = document.createElement('div');
 d.className = 'recent';
-let b = document.createElement('b');
-b.textContent = (ayeuna - x.terakhir < 60000 ? '🟢 ' : '⚪ ') + namaTampil(x);
 let p = document.createElement('div');
 p.className = 'muted';
+p.style.marginLeft = '28px';
 let waktu = new Date(x.terakhir).toLocaleString('id-ID');
 p.textContent = 'Terakhir membuka: ' + waktu;
 let aksi = document.createElement('div');
 aksi.className = 'actions';
+aksi.style.marginLeft = '28px';
 let blokir = document.createElement('button');
 blokir.className = 'btn red';
 blokir.textContent = 'Blokir';
@@ -1226,7 +1939,7 @@ merge: true
 }
 };
 aksi.append(blokir, out);
-d.append(b, p, aksi);
+d.append(buatDetailPengguna(x), p, aksi);
 $('deviceList').append(d);
 });
 let hitam = perangkat.filter(x => x.id !== deviceId && x.diblokir);
@@ -1238,16 +1951,16 @@ $('blacklist').textContent = 'Belum ada perangkat di daftar hitam.';
 hitam.forEach(x => {
 let d = document.createElement('div');
 d.className = 'recent';
-let b = document.createElement('b');
-b.textContent = namaTampil(x);
 let p = document.createElement('div');
 p.className = 'muted';
+p.style.marginLeft = '28px';
 let waktu = new Date(x.terakhir).toLocaleString('id-ID');
 p.textContent = 'Terakhir membuka: ' + waktu;
 let izin = document.createElement('button');
 izin.className = 'btn';
 izin.textContent = 'Keluarkan dari Daftar Hitam';
 izin.style.marginTop = '8px';
+izin.style.marginLeft = '28px';
 izin.onclick = async () => {
 if (confirm('Izinkan lagi perangkat ' + namaTampil(x) + ' masuk?')) {
 await db.collection('perangkat').doc(x.id).set({
@@ -1259,7 +1972,7 @@ merge: true
 });
 }
 };
-d.append(b, p, izin);
+d.append(buatDetailPengguna(x), p, izin);
 $('blacklist').append(d);
 });
 }
@@ -1306,6 +2019,7 @@ function checkLogin() {
 if (sessionStorage.getItem(SESSION_KEY) === '1') {
 $('loginOverlay').style.display = 'none';
 aturRole();
+cekDataDiri();
 } else {
 $('loginOverlay').style.display = 'flex';
 }
@@ -1334,19 +2048,23 @@ const p = $('loginPass').value;
 const a = getAdmin();
 const b = getBiasa();
 if (u === a.user && p === a.pass) {
+modeTamu = false;
 sessionStorage.setItem(SESSION_KEY, '1');
 sessionStorage.setItem(ROLE_KEY, 'admin');
 sessionStorage.removeItem('arsipTamu');
 $('loginError').textContent = '';
 checkLogin();
 tampilkanLagi();
+catatPerangkat();
 } else if (u === b.user && p === b.pass) {
+modeTamu = false;
 sessionStorage.setItem(SESSION_KEY, '1');
 sessionStorage.setItem(ROLE_KEY, 'biasa');
 sessionStorage.removeItem('arsipTamu');
 $('loginError').textContent = '';
 checkLogin();
 tampilkanLagi();
+catatPerangkat();
 } else {
 $('loginError').textContent = 'Username atau password salah!';
 }
@@ -1359,6 +2077,7 @@ sessionStorage.setItem('arsipTamu', '1');
 modeTamu = true;
 aturModeTamu();
 tampilkanLagi();
+catatPerangkat();
 renderList();
 renderMasuk();
 };
@@ -1377,6 +2096,7 @@ $('logoutBtn').onclick = () => {
 if (confirm('Logout?')) {
 sessionStorage.removeItem(SESSION_KEY);
 sessionStorage.removeItem(ROLE_KEY);
+sessionStorage.removeItem(BIODATA_KEY);
 location.reload();
 }
 };
@@ -1415,6 +2135,7 @@ pass: p
 }));
 sessionStorage.removeItem(SESSION_KEY);
 sessionStorage.removeItem(ROLE_KEY);
+sessionStorage.removeItem(BIODATA_KEY);
 alert('Berhasil! Silakan login dengan akun baru.');
 location.reload();
 };
@@ -1476,6 +2197,7 @@ setDaftar(daftarJenis);
 }
 if (n === 'admin') {
 aturRole();
+tampilDataDiri();
 renderPerangkat();
 }
 scrollTo(0, 0);
@@ -1824,76 +2546,6 @@ w.document.write('</body>');
 w.document.write('</html>');
 w.document.close();
 }
-function printAllLetters() {
-if (!letters.length) {
-alert('Belum ada surat yang tersimpan.');
-return;
-}
-const w = window.open('', '_blank');
-if (!w) {
-alert('Izinkan pop-up browser untuk mencetak surat.');
-return;
-}
-const rows = [...letters]
-.sort((a, b) => String(a.date).localeCompare(String(b.date)))
-.map((x, i) => '<tr><td>' + (i + 1) + '</td><td>' + escapeHTML(x.number) + '</td><td>' + escapeHTML(x.date) + '</td><td>' + escapeHTML(x.recipient) + '</td><td>' + escapeHTML(x.subject) + '</td><td>' + escapeHTML(x.summary || '-') + '</td></tr>')
-.join('');
-w.document.write('<!doctype html>');
-w.document.write('<html lang="id">');
-w.document.write('<head>');
-w.document.write('<meta charset="utf-8">');
-w.document.write('<meta name="viewport" content="width=device-width,initial-scale=1">');
-w.document.write('<meta name="color-scheme" content="light only">');
-w.document.write('<title>Daftar Surat Keluar</title>');
-w.document.write('<style>' + gayaDaftar() + '</style>');
-w.document.write('</head>');
-w.document.write('<body>');
-w.document.write(kopSurat());
-w.document.write('<h3>DAFTAR SURAT KELUAR</h3>');
-w.document.write('<table>');
-w.document.write('<thead><tr><th>No.</th><th>Nomor Surat</th><th>Tanggal</th><th>Tujuan</th><th>Perihal</th><th>Keterangan</th></tr></thead>');
-w.document.write('<tbody>' + rows + '</tbody>');
-w.document.write('</table>');
-w.document.write('<script>window.onload=function(){window.print()};<\/script>');
-w.document.write('</body>');
-w.document.write('</html>');
-w.document.close();
-}
-function printAllMasuk() {
-if (!masuk.length) {
-alert('Belum ada surat masuk yang tersimpan.');
-return;
-}
-const w = window.open('', '_blank');
-if (!w) {
-alert('Izinkan pop-up browser untuk mencetak surat.');
-return;
-}
-const rows = [...masuk]
-.sort((a, b) => String(a.date).localeCompare(String(b.date)))
-.map((x, i) => '<tr><td>' + (i + 1) + '</td><td>' + escapeHTML(x.number) + '</td><td>' + escapeHTML(x.date) + '</td><td>' + escapeHTML(x.sender) + '</td><td>' + escapeHTML(x.subject) + '</td><td>' + escapeHTML(x.summary || '-') + '</td></tr>')
-.join('');
-w.document.write('<!doctype html>');
-w.document.write('<html lang="id">');
-w.document.write('<head>');
-w.document.write('<meta charset="utf-8">');
-w.document.write('<meta name="viewport" content="width=device-width,initial-scale=1">');
-w.document.write('<meta name="color-scheme" content="light only">');
-w.document.write('<title>Daftar Surat Masuk</title>');
-w.document.write('<style>' + gayaDaftar() + '</style>');
-w.document.write('</head>');
-w.document.write('<body>');
-w.document.write(kopSurat());
-w.document.write('<h3>DAFTAR SURAT MASUK</h3>');
-w.document.write('<table>');
-w.document.write('<thead><tr><th>No.</th><th>Nomor Surat</th><th>Tanggal Diterima</th><th>Pengirim</th><th>Perihal</th><th>Keterangan</th></tr></thead>');
-w.document.write('<tbody>' + rows + '</tbody>');
-w.document.write('</table>');
-w.document.write('<script>window.onload=function(){window.print()};<\/script>');
-w.document.write('</body>');
-w.document.write('</html>');
-w.document.close();
-}
 function namaBulan(ym) {
 let bagian = ym.split('-');
 let bulan = [
@@ -2190,11 +2842,27 @@ alert('Gagal membaca perangkat: ' + err.message);
 });
 db.collection('perangkat').doc(deviceId).onSnapshot(doc => {
 let data = doc.data();
+if (data && data.fotoProfil && !localStorage.getItem(FOTO_KEY)) {
+localStorage.setItem(FOTO_KEY, data.fotoProfil);
+tampilFotoProfil();
+}
+if (data && data.namaDiri && !getDataDiri()) {
+localStorage.setItem(DIRI_KEY, JSON.stringify({
+nama: data.namaDiri,
+instansi: data.instansi || '',
+jabatan: data.jabatan || data.bidang || ''
+}));
+tampilDataDiri();
+if (sessionStorage.getItem(SESSION_KEY) === '1' && sessionStorage.getItem(BIODATA_KEY) !== '1') {
+bukaDataDiri(false);
+}
+}
 let ayeunaDiblokir = !!(data && data.diblokir);
 if (ayeunaDiblokir && !diblokir) {
 diblokir = true;
 sessionStorage.removeItem(SESSION_KEY);
 sessionStorage.removeItem(ROLE_KEY);
+sessionStorage.removeItem(BIODATA_KEY);
 sessionStorage.removeItem('arsipTamu');
 $('blokirOverlay').style.display = 'flex';
 return;
@@ -2207,6 +2875,7 @@ return;
 if (data && data.logoutPaksa) {
 sessionStorage.removeItem(SESSION_KEY);
 sessionStorage.removeItem(ROLE_KEY);
+sessionStorage.removeItem(BIODATA_KEY);
 sessionStorage.removeItem('arsipTamu');
 modeTamu = false;
 $('loginOverlay').style.display = 'flex';
@@ -2227,6 +2896,7 @@ $('bulanMasuk').value = localDate(new Date()).slice(0, 7);
 checkLogin();
 aturModeTamu();
 setJenis('keluar');
+tampilDataDiri();
 render();
 renderMasuk();
 renderPerangkat();
