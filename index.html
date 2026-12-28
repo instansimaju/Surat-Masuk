@@ -102,6 +102,12 @@ display: flex;
 align-items: center;
 gap: 12px;
 }
+.kartu-pencet {
+cursor: pointer;
+}
+.kartu-pencet:hover {
+border-color: #1764a5;
+}
 .ico {
 font-size: 25px;
 background: #eaf3fb;
@@ -353,6 +359,35 @@ background: #1764a5;
 color: #fff;
 border-color: #1764a5;
 }
+.modal-overlay {
+position: fixed;
+inset: 0;
+background: rgba(0,0,0,.5);
+display: none;
+align-items: center;
+justify-content: center;
+z-index: 998;
+padding: 16px;
+}
+.modal-box {
+background: #fff;
+width: 100%;
+max-width: 400px;
+max-height: 80vh;
+overflow-y: auto;
+border-radius: 16px;
+padding: 22px;
+box-shadow: 0 10px 40px rgba(0,0,0,.3);
+}
+.modal-box h2 {
+margin: 0 0 14px;
+font-size: 18px;
+}
+.nama-perangkat {
+padding: 10px 0;
+border-bottom: 1px solid #eee;
+font-size: 14px;
+}
 @media (max-width: 760px) {
 .side {
 position: static;
@@ -489,10 +524,22 @@ Masuk Sebagai Tamu
 </form>
 </div>
 </div>
+<div class="modal-overlay" id="modalPerangkat" onclick="if(event.target===this)tutupDaftarPerangkat()">
+<div class="modal-box">
+<h2 id="judulModalPerangkat">
+Perangkat
+</h2>
+<div id="isiModalPerangkat">
+</div>
+<button class="btn alt" type="button" onclick="tutupDaftarPerangkat()" style="width:100%;margin-top:16px">
+Tutup
+</button>
+</div>
+</div>
 <aside class="side">
 <div class="brand">
 <img src="img.png.png">
-Arsip Surat KUA Jatinunggal
+Surat Keluar KUA Jatinunggal
 </div>
 <div style="margin:0 8px 12px">
 <span class="admin-badge">
@@ -529,7 +576,7 @@ Beranda
 </div>
 <section class="page active" id="homePage">
 <div class="stats2">
-<div class="card stat">
+<div class="card stat kartu-pencet" onclick="bukaDaftarPerangkat('online')">
 <div class="ico">
 🟢
 </div>
@@ -542,7 +589,7 @@ Online sekarang
 </span>
 </div>
 </div>
-<div class="card stat">
+<div class="card stat kartu-pencet" onclick="bukaDaftarPerangkat('semua')">
 <div class="ico">
 👥
 </div>
@@ -963,6 +1010,7 @@ let tempPhoto = '';
 let tempPhotoName = '';
 let modeTamu = sessionStorage.getItem('arsipTamu') === '1';
 let diblokir = false;
+let modalJenis = '';
 const $ = id => document.getElementById(id);
 let deviceId = localStorage.getItem('arsipDeviceId');
 if (!deviceId) {
@@ -1084,12 +1132,42 @@ logoutPaksa: false
 merge: true
 });
 }
+function isiModalPerangkat() {
+let ayeuna = Date.now();
+let tertaut = perangkat.filter(x => !x.diblokir && !x.tersembunyi);
+let list = modalJenis === 'online' ? tertaut.filter(x => ayeuna - x.terakhir < 60000) : tertaut;
+list.sort((a, b) => b.terakhir - a.terakhir);
+$('judulModalPerangkat').textContent = (modalJenis === 'online' ? '🟢 Online Sekarang (' : '👥 Total Pengguna (') + list.length + ')';
+$('isiModalPerangkat').innerHTML = '';
+if (!list.length) {
+$('isiModalPerangkat').textContent = 'Belum ada perangkat.';
+}
+list.forEach(x => {
+let d = document.createElement('div');
+d.className = 'nama-perangkat';
+let tanda = modalJenis === 'online' ? '' : (ayeuna - x.terakhir < 60000 ? '🟢 ' : '⚪ ');
+d.textContent = tanda + x.nama + (x.id === deviceId ? ' (Perangkat ini)' : '');
+$('isiModalPerangkat').append(d);
+});
+}
+function bukaDaftarPerangkat(jenisModal) {
+modalJenis = jenisModal;
+isiModalPerangkat();
+$('modalPerangkat').style.display = 'flex';
+}
+function tutupDaftarPerangkat() {
+modalJenis = '';
+$('modalPerangkat').style.display = 'none';
+}
 function renderPerangkat() {
 let ayeuna = Date.now();
 let tertaut = perangkat.filter(x => !x.diblokir && !x.tersembunyi);
 let online = tertaut.filter(x => ayeuna - x.terakhir < 60000);
 $('onlineTotal').textContent = online.length;
 $('visitorTotal').textContent = tertaut.length;
+if (modalJenis) {
+isiModalPerangkat();
+}
 let list = perangkat.filter(x => x.id !== deviceId && !x.diblokir && !x.tersembunyi);
 list.sort((a, b) => b.terakhir - a.terakhir);
 $('deviceList').innerHTML = '';
@@ -1100,7 +1178,7 @@ list.forEach(x => {
 let d = document.createElement('div');
 d.className = 'recent';
 let b = document.createElement('b');
-b.textContent = x.nama;
+b.textContent = (ayeuna - x.terakhir < 60000 ? '🟢 ' : '⚪ ') + x.nama;
 let p = document.createElement('div');
 p.className = 'muted';
 let waktu = new Date(x.terakhir).toLocaleString('id-ID');
