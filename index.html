@@ -539,7 +539,7 @@ Tutup
 <aside class="side">
 <div class="brand">
 <img src="img.png.png">
-Surat Keluar KUA Jatinunggal
+Arsip Surat KUA Jatinunggal
 </div>
 <div style="margin:0 8px 12px">
 <span class="admin-badge">
@@ -1081,6 +1081,11 @@ browser = 'Firefox';
 } else if (ua.includes('Safari')) {
 browser = 'Safari';
 }
+if (os === 'Perangkat lain' || os === 'Android') {
+if (!model) {
+return browser;
+}
+}
 if (model && !model.toLowerCase().startsWith(os.toLowerCase())) {
 return os + ' ' + model + ' · ' + browser;
 }
@@ -1088,6 +1093,16 @@ if (model) {
 return model + ' · ' + browser;
 }
 return os + ' · ' + browser;
+}
+function namaTampil(x) {
+let nama = x.nama || '';
+if (nama.startsWith('Perangkat lain · ')) {
+return nama.replace('Perangkat lain · ', '');
+}
+if (nama.startsWith('Android · ')) {
+return nama.replace('Android · ', '');
+}
+return nama;
 }
 async function catatPerangkat() {
 if (diblokir) {
@@ -1146,7 +1161,7 @@ list.forEach(x => {
 let d = document.createElement('div');
 d.className = 'nama-perangkat';
 let tanda = modalJenis === 'online' ? '' : (ayeuna - x.terakhir < 60000 ? '🟢 ' : '⚪ ');
-d.textContent = tanda + x.nama + (x.id === deviceId ? ' (Perangkat ini)' : '');
+d.textContent = tanda + namaTampil(x) + (x.id === deviceId ? ' (Perangkat ini)' : '');
 $('isiModalPerangkat').append(d);
 });
 }
@@ -1178,7 +1193,7 @@ list.forEach(x => {
 let d = document.createElement('div');
 d.className = 'recent';
 let b = document.createElement('b');
-b.textContent = (ayeuna - x.terakhir < 60000 ? '🟢 ' : '⚪ ') + x.nama;
+b.textContent = (ayeuna - x.terakhir < 60000 ? '🟢 ' : '⚪ ') + namaTampil(x);
 let p = document.createElement('div');
 p.className = 'muted';
 let waktu = new Date(x.terakhir).toLocaleString('id-ID');
@@ -1189,7 +1204,7 @@ let blokir = document.createElement('button');
 blokir.className = 'btn red';
 blokir.textContent = 'Blokir';
 blokir.onclick = async () => {
-if (confirm('Blokir perangkat ' + x.nama + '? Perangkat ini tidak bisa masuk lagi kecuali diizinkan lagi.')) {
+if (confirm('Blokir perangkat ' + namaTampil(x) + '? Perangkat ini tidak bisa masuk lagi kecuali diizinkan lagi.')) {
 await db.collection('perangkat').doc(x.id).set({
 diblokir: true
 }, {
@@ -1201,7 +1216,7 @@ let out = document.createElement('button');
 out.className = 'btn alt';
 out.textContent = 'Logoutkan';
 out.onclick = async () => {
-if (confirm('Logoutkan perangkat ' + x.nama + '?')) {
+if (confirm('Logoutkan perangkat ' + namaTampil(x) + '?')) {
 await db.collection('perangkat').doc(x.id).set({
 logoutPaksa: true,
 tersembunyi: true
@@ -1224,7 +1239,7 @@ hitam.forEach(x => {
 let d = document.createElement('div');
 d.className = 'recent';
 let b = document.createElement('b');
-b.textContent = x.nama;
+b.textContent = namaTampil(x);
 let p = document.createElement('div');
 p.className = 'muted';
 let waktu = new Date(x.terakhir).toLocaleString('id-ID');
@@ -1234,7 +1249,7 @@ izin.className = 'btn';
 izin.textContent = 'Keluarkan dari Daftar Hitam';
 izin.style.marginTop = '8px';
 izin.onclick = async () => {
-if (confirm('Izinkan lagi perangkat ' + x.nama + ' masuk?')) {
+if (confirm('Izinkan lagi perangkat ' + namaTampil(x) + ' masuk?')) {
 await db.collection('perangkat').doc(x.id).set({
 diblokir: false,
 tersembunyi: false,
