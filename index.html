@@ -1,5 +1,1035 @@
 <!doctype html>
+<html lang="id"><!doctype html>
 <html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Arsip Surat</title>
+<style>
+* {
+box-sizing: border-box;
+}
+body {
+margin: 0;
+font-family: Arial;
+background: #f3f6fb;
+color: #172033;
+}
+.side {
+background: #12385d;
+color: white;
+padding: 14px;
+}
+.brand {
+font-size: 20px;
+font-weight: bold;
+}
+#roleLabel {
+display: none;
+background: #16a34a;
+padding: 4px 14px;
+border-radius: 999px;
+font-size: 13px;
+font-weight: bold;
+margin-top: 8px;
+width: fit-content;
+}
+.nav {
+display: flex;
+gap: 6px;
+overflow: auto;
+margin-top: 12px;
+}
+.nav button {
+border: 0;
+border-radius: 10px;
+padding: 12px 14px;
+background: transparent;
+color: white;
+white-space: nowrap;
+font-size: 16px;
+}
+.nav button.active {
+background: #28577e;
+}
+.main {
+padding: 16px;
+max-width: 1100px;
+margin: auto;
+}
+.kepala {
+display: flex;
+justify-content: space-between;
+align-items: center;
+}
+.kepala h1 {
+margin: 10px 0 18px;
+font-size: 34px;
+}
+.page {
+display: none;
+}
+.page.active {
+display: block;
+}
+.card {
+background: white;
+border: 1px solid #e2e8f0;
+border-radius: 18px;
+padding: 18px;
+margin-bottom: 16px;
+}
+.stats {
+display: grid;
+grid-template-columns: 1fr 1fr;
+gap: 12px;
+}
+.muted {
+font-size: 13px;
+color: #64748b;
+}
+.btn {
+border: 0;
+border-radius: 8px;
+padding: 10px 14px;
+background: #1764a5;
+color: white;
+font-weight: bold;
+}
+.alt {
+background: #e8eef5;
+color: #20334b;
+}
+.red {
+background: #b42318;
+}
+label {
+display: block;
+font-weight: bold;
+font-size: 13px;
+margin: 12px 0 6px;
+}
+input, select, textarea {
+width: 100%;
+padding: 11px;
+border: 1px solid #cbd5e1;
+border-radius: 8px;
+background: white;
+}
+.actions {
+display: flex;
+gap: 8px;
+flex-wrap: wrap;
+margin: 15px 0;
+}
+.pilihan {
+display: flex;
+gap: 8px;
+}
+.pilihan button {
+flex: 1;
+padding: 12px;
+border-radius: 8px;
+border: 2px solid #cbd5e1;
+background: white;
+font-weight: bold;
+}
+.pilihan button.aktif {
+background: #1764a5;
+color: white;
+}
+.tablewrap {
+overflow: auto;
+}
+table {
+width: 100%;
+border-collapse: collapse;
+min-width: 700px;
+}
+th, td {
+text-align: left;
+padding: 10px;
+border-bottom: 1px solid #e2e8f0;
+font-size: 13px;
+}
+.thumb {
+width: 60px;
+height: 60px;
+object-fit: cover;
+border-radius: 6px;
+}
+.recent {
+padding: 10px 0;
+border-bottom: 1px solid #eee;
+}
+.overlay {
+position: fixed;
+inset: 0;
+background: linear-gradient(160deg,#12385d,#1764a5);
+display: flex;
+align-items: center;
+justify-content: center;
+z-index: 999;
+padding: 16px;
+overflow-y: auto;
+}
+.box {
+background: white;
+width: 100%;
+max-width: 400px;
+border-radius: 20px;
+padding: 28px;
+margin: auto;
+}
+.box h2 {
+text-align: center;
+}
+.error {
+color: #b42318;
+font-size: 13px;
+min-height: 18px;
+margin-top: 8px;
+}
+.link {
+color: #1764a5;
+font-weight: bold;
+cursor: pointer;
+}
+.fotoWrap {
+position: relative;
+width: 180px;
+max-width: 55vw;
+margin: 18px auto;
+}
+.foto {
+width: 100%;
+aspect-ratio: 1;
+border-radius: 50%;
+object-fit: cover;
+display: block;
+background: #eaf1fb;
+}
+.kamera {
+position: absolute;
+right: 0;
+bottom: 8px;
+width: 52px;
+height: 52px;
+border-radius: 50%;
+border: 0;
+background: #075e54;
+font-size: 24px;
+}
+.baris {
+padding: 14px 0;
+border-bottom: 1px solid #e2e8f0;
+}
+button {
+cursor: pointer;
+}
+button:active {
+transform: scale(.94);
+}
+</style>
+</head>
+<body>
+<div class="overlay" id="blokir" style="display:none">
+<div class="box">
+<h2>⛔ Dikeluarkan</h2>
+<p>Hubungi Admin.</p>
+</div>
+</div>
+<div class="overlay" id="loginOverlay">
+<div class="box">
+<h2 id="judulLogin">👋 Selamat Datang</h2>
+<form id="loginForm">
+<label>Email</label>
+<input id="loginEmail" type="email" placeholder="Username@gmail.com">
+<label>Password</label>
+<input id="loginPass" type="password" placeholder="Password">
+<div class="error" id="loginError"></div>
+<button class="btn" style="width:100%">Masuk</button>
+<button class="btn alt" type="button" id="tamuBtn" style="width:100%;margin-top:10px">Masuk Sebagai Tamu</button>
+<p style="text-align:center">Belum punya akun? <a class="link" onclick="tampilDaftar()">Daftar</a></p>
+</form>
+<form id="daftarForm" style="display:none">
+<label>Nama *</label>
+<input id="dNama" required>
+<label>Instansi *</label>
+<input id="dInstansi" required>
+<label>Jabatan *</label>
+<input id="dJabatan" required>
+<label>Kode *</label>
+<input id="dKode" required style="text-transform:uppercase">
+<label>Email *</label>
+<input id="dEmail" type="email" required>
+<label>Password *</label>
+<input id="dPass" type="password" required>
+<div class="error" id="daftarError"></div>
+<button class="btn" style="width:100%">Daftar &amp; Masuk</button>
+<p style="text-align:center"><a class="link" onclick="tampilLogin()">Balik Masuk</a></p>
+</form>
+<form id="tamuForm" style="display:none">
+<label>Nama *</label>
+<input id="tNama" required>
+<label>Instansi *</label>
+<input id="tInstansi" required>
+<label>Kode *</label>
+<input id="tKode" required style="text-transform:uppercase">
+<div class="error" id="tamuError"></div>
+<button class="btn" style="width:100%">Masuk Sebagai Tamu</button>
+<p style="text-align:center"><a class="link" onclick="tampilLogin()">Balik</a></p>
+</form>
+<button class="btn alt" style="width:100%" onclick="masukGoogle()">Masuk ku Google</button>
+<div class="error" id="sosialError"></div>
+</div>
+</div>
+<aside class="side">
+<div class="brand" id="brand">Arsip Surat</div>
+<div id="roleLabel">● Admin</div>
+<nav class="nav">
+<button class="active" data-page="home">🏠 Beranda</button>
+<button data-page="input">＋ Input Surat</button>
+<button data-page="list">☷ Daftar Surat</button>
+<button data-page="admin">👤 Profil</button>
+<button id="keluarTamu" style="display:none">🚪 Keluar</button>
+</nav>
+</aside>
+<main class="main">
+<div class="kepala">
+<h1 id="pageTitle">Beranda</h1>
+<div id="tanggal"></div>
+</div>
+<section class="page active" id="homePage">
+<div class="card" id="wrapBeranda" style="display:none">
+<label>🏢 Pilih Instansi</label>
+<select id="instansiBeranda" onchange="gantiBeranda()">
+<option value="">Semua Instansi</option>
+</select>
+</div>
+<div class="stats">
+<div class="card"><strong id="onlineTotal">0</strong> 🟢 Online</div>
+<div class="card"><strong id="visitorTotal">0</strong> 👥 Total pengguna</div>
+<div class="card"><strong id="total">0</strong> 📨 Total surat</div>
+<div class="card"><strong id="monthTotal">0</strong> 📅 Bulan ini</div>
+</div>
+<div class="card">
+<h2>Surat terbaru</h2>
+<div id="recent"></div>
+</div>
+</section>
+<section class="page" id="inputPage">
+<div class="card">
+<form id="suratForm">
+<div class="pilihan">
+<button type="button" id="pilihKeluar" class="aktif" onclick="setJenis('keluar')">📨 Keluar</button>
+<button type="button" id="pilihMasuk" onclick="setJenis('masuk')">📥 Masuk</button>
+</div>
+<div id="wrapKodeInput" style="display:none">
+<label>Input keur kode</label>
+<select id="kodeInput"></select>
+</div>
+<label>Nomor surat *</label>
+<input id="number" required>
+<label>Tanggal *</label>
+<input id="date" type="date" required>
+<label id="labelOrang">Tujuan *</label>
+<input id="recipient" required>
+<label>Perihal *</label>
+<input id="subject" required>
+<label>Keterangan</label>
+<textarea id="summary"></textarea>
+<label>Foto</label>
+<input id="photo" type="file" accept="image/*">
+<img id="preview" style="display:none;max-width:180px;margin-top:8px">
+<div class="actions">
+<button class="btn" id="saveBtn">Simpan Surat</button>
+<button class="btn alt" type="button" id="cancelBtn" hidden>Batal</button>
+</div>
+</form>
+</div>
+</section>
+<section class="page" id="listPage">
+<div class="card">
+<div class="pilihan">
+<button id="daftarKeluar" class="aktif" onclick="setDaftar('keluar')">📨 Keluar</button>
+<button id="daftarMasuk" onclick="setDaftar('masuk')">📥 Masuk</button>
+</div>
+<div id="wrapFilter" style="display:none">
+<label>Kode / instansi</label>
+<select id="filterKode"></select>
+</div>
+<label>Cari</label>
+<input id="search">
+<div class="tablewrap">
+<table>
+<thead>
+<tr>
+<th>No</th>
+<th>Nomor</th>
+<th>Tanggal</th>
+<th id="thOrang">Tujuan</th>
+<th>Perihal</th>
+<th>Kode</th>
+<th>Foto</th>
+<th></th>
+</tr>
+</thead>
+<tbody id="tbody"></tbody>
+</table>
+</div>
+<div class="actions">
+<input type="month" id="bulan" style="width:auto">
+<button class="btn" onclick="cetakBulan()">Cetak Per Bulan</button>
+</div>
+</div>
+</section>
+<section class="page" id="adminPage">
+<div class="card">
+<div class="fotoWrap">
+<img class="foto" id="fotoProfil" onclick="el('fotoInput').click()">
+<button class="kamera" type="button" onclick="el('fotoInput').click()">📷</button>
+</div>
+<input id="fotoInput" type="file" accept="image/*" style="display:none">
+<div id="profil"></div>
+<button class="btn red" id="logoutBtn" style="width:100%;margin-top:14px">🚪 Logout</button>
+</div>
+<div class="card" id="kartuTertaut" style="display:none">
+<h2>📱 Perangkat Tertaut</h2>
+<div class="muted" id="ringkasTertaut"></div>
+<div id="daftarTertaut"></div>
+</div>
+<div class="card" id="kartuKode" style="display:none">
+<h2>🔑 Kode Instansi</h2>
+<label>Nama Instansi</label>
+<input id="kodeNama">
+<label>Kode</label>
+<input id="kodeIsi" style="text-transform:uppercase">
+<div class="actions">
+<button class="btn" onclick="buatKode()">＋ Buat Kode</button>
+</div>
+<div id="daftarKode"></div>
+</div>
+<div class="card" id="kartuPerangkat" style="display:none">
+<h2>📱 Perangkat Tertaut</h2>
+<label>🏢 Pilih Instansi</label>
+<select id="instansiPerangkat" onchange="gantiPerangkat()">
+<option value="">Semua Instansi</option>
+</select>
+<div id="deviceList" style="margin-top:12px"></div>
+<h2>⛔ Daftar Hitam</h2>
+<div id="blacklist"></div>
+</div>
+</section>
+</main>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script>
+const cfg = {
+apiKey: "AIzaSyAlhOrk3uiLSHaFChQrjE-0ASpLBoJOXjQ",
+authDomain: "arsip-surat-dd61c.firebaseapp.com",
+projectId: "arsip-surat-dd61c",
+storageBucket: "arsip-surat-dd61c.firebasestorage.app",
+messagingSenderId: "136495298423",
+appId: "1:136495298423:web:235a34deaeb8ac69b01372"
+};
+firebase.initializeApp(cfg);
+const db = firebase.firestore();
+const auth = firebase.auth();
+const KODE_ADMIN = '09M09R07';
+let letters = [];
+let masuk = [];
+let kodeData = [];
+let akun = [];
+let perangkat = [];
+let jenis = 'keluar';
+let daftar = 'keluar';
+let editId = null;
+let fotoData = '';
+let tamu = sessionStorage.getItem('tamu') == '1';
+let beranda = '';
+let kodePerangkat = '';
+function el(id) {
+return document.getElementById(id);
+}
+function esc(s) {
+return String(s || '').replace(/</g, '&lt;');
+}
+function diri() {
+try {
+return JSON.parse(localStorage.getItem('diri')) || {};
+} catch (e) {
+return {};
+}
+}
+function kodeSaya() {
+return localStorage.getItem('kode') || '';
+}
+function isAdmin() {
+return !tamu && kodeSaya() == KODE_ADMIN;
+}
+let deviceId = localStorage.getItem('deviceId');
+if (!deviceId) {
+deviceId = 'd' + Date.now();
+localStorage.setItem('deviceId', deviceId);
+}
+el('tanggal').textContent = new Date().toLocaleDateString('id-ID');
+function tampilLogin() {
+el('loginForm').style.display = 'block';
+el('daftarForm').style.display = 'none';
+el('tamuForm').style.display = 'none';
+el('judulLogin').textContent = '👋 Selamat Datang';
+}
+function tampilDaftar() {
+el('loginForm').style.display = 'none';
+el('tamuForm').style.display = 'none';
+el('daftarForm').style.display = 'block';
+el('judulLogin').textContent = '📝 Daftar';
+}
+el('tamuBtn').onclick = function() {
+el('loginForm').style.display = 'none';
+el('daftarForm').style.display = 'none';
+el('tamuForm').style.display = 'block';
+el('judulLogin').textContent = '👋 Masuk Tamu';
+};
+async function cekKode(k) {
+if (k == KODE_ADMIN) {
+return true;
+}
+let d = await db.collection('kode').doc(k).get();
+return d.exists && d.data().aktif;
+}
+el('tamuForm').onsubmit = async function(e) {
+e.preventDefault();
+let k = el('tKode').value.trim().toUpperCase();
+let ok = await cekKode(k);
+if (k == KODE_ADMIN || !ok) {
+el('tamuError').textContent = 'Kode salah / nonaktif.';
+return;
+}
+let d = {};
+d.nama = el('tNama').value;
+d.instansi = el('tInstansi').value;
+d.jabatan = 'Tamu';
+localStorage.setItem('diri', JSON.stringify(d));
+localStorage.setItem('kode', k);
+tamu = true;
+sessionStorage.setItem('tamu', '1');
+masukApp();
+catat();
+};
+el('loginForm').onsubmit = async function(e) {
+e.preventDefault();
+try {
+await auth.signInWithEmailAndPassword(el('loginEmail').value, el('loginPass').value);
+} catch (x) {
+el('loginError').textContent = 'Email / password salah.';
+}
+};
+el('daftarForm').onsubmit = async function(e) {
+e.preventDefault();
+let k = el('dKode').value.trim().toUpperCase();
+let ok = await cekKode(k);
+if (!ok) {
+el('daftarError').textContent = 'Kode salah / nonaktif.';
+return;
+}
+let d = {};
+d.nama = el('dNama').value;
+d.instansi = el('dInstansi').value;
+d.jabatan = el('dJabatan').value;
+d.kode = k;
+localStorage.setItem('pending', JSON.stringify(d));
+try {
+await auth.createUserWithEmailAndPassword(el('dEmail').value, el('dPass').value);
+} catch (x) {
+el('daftarError').textContent = x.message;
+}
+};
+async function masukGoogle() {
+try {
+await auth.signInWithPopup(new firebase.auth.GoogleAuthProvider());
+} catch (x) {
+el('sosialError').textContent = x.message;
+}
+}
+auth.onAuthStateChanged(async function(u) {
+if (tamu) {
+masukApp();
+return;
+}
+if (!u) {
+el('loginOverlay').style.display = 'flex';
+return;
+}
+let ref = db.collection('akun').doc(u.uid);
+let doc = await ref.get();
+let p = localStorage.getItem('pending');
+if (!doc.exists && p) {
+let d = JSON.parse(p);
+d.email = u.email || '';
+await ref.set(d);
+localStorage.removeItem('pending');
+doc = await ref.get();
+}
+if (!doc.exists) {
+let d = {};
+d.nama = u.displayName || 'Pengguna';
+d.instansi = '';
+d.jabatan = '';
+d.kode = '';
+d.email = u.email || '';
+await ref.set(d);
+doc = await ref.get();
+}
+let d = doc.data();
+localStorage.setItem('diri', JSON.stringify(d));
+localStorage.setItem('kode', d.kode || '');
+masukApp();
+catat();
+});
+function masukApp() {
+el('loginOverlay').style.display = 'none';
+aturRole();
+tampilDiri();
+render();
+if (tamu) {
+showPage('list');
+}
+}
+function aturJudul() {
+if (isAdmin()) {
+el('brand').textContent = 'Arsip Surat';
+return;
+}
+let k = kodeData.find(function(x) {
+return x.kode == kodeSaya();
+});
+let n = k ? k.namaRuangan : diri().instansi;
+el('brand').textContent = n ? 'Arsip Surat ' + n : 'Arsip Surat';
+}
+function aturRole() {
+let a = isAdmin();
+el('roleLabel').style.display = a ? 'block' : 'none';
+el('wrapBeranda').style.display = a ? 'block' : 'none';
+el('wrapKodeInput').style.display = a ? 'block' : 'none';
+el('wrapFilter').style.display = a ? 'block' : 'none';
+el('kartuKode').style.display = a ? 'block' : 'none';
+el('kartuPerangkat').style.display = a ? 'block' : 'none';
+el('kartuTertaut').style.display = !a && !tamu ? 'block' : 'none';
+el('keluarTamu').style.display = tamu ? 'block' : 'none';
+document.querySelectorAll('[data-page]').forEach(function(b) {
+b.style.display = tamu && b.dataset.page != 'list' ? 'none' : 'block';
+});
+aturJudul();
+hitung();
+renderTertaut();
+renderPerangkat();
+}
+document.querySelectorAll('[data-page]').forEach(function(b) {
+b.onclick = function() {
+showPage(b.dataset.page);
+};
+});
+function showPage(p) {
+document.querySelectorAll('.page').forEach(function(x) {
+x.classList.remove('active');
+});
+el(p + 'Page').classList.add('active');
+document.querySelectorAll('[data-page]').forEach(function(x) {
+x.classList.toggle('active', x.dataset.page == p);
+});
+let judul = {};
+judul.home = 'Beranda';
+judul.input = 'Input Surat';
+judul.list = 'Daftar Surat';
+judul.admin = 'Profil';
+el('pageTitle').textContent = judul[p];
+}
+el('keluarTamu').onclick = function() {
+sessionStorage.removeItem('tamu');
+location.reload();
+};
+el('logoutBtn').onclick = async function() {
+await auth.signOut();
+localStorage.removeItem('diri');
+localStorage.removeItem('kode');
+location.reload();
+};
+function baris(j, v) {
+return '<div class="baris"><b>' + j + '</b><div class="muted">' + esc(v || '-') + '</div></div>';
+}
+function tampilDiri() {
+let d = diri();
+let u = auth.currentUser;
+el('fotoProfil').src = localStorage.getItem('foto') || '';
+el('profil').innerHTML = baris('Nama', d.nama) + baris('Instansi', d.instansi) + baris('Jabatan', d.jabatan) + baris('Kode', kodeSaya()) + baris('Email', u ? u.email : '-');
+}
+el('fotoInput').onchange = function(e) {
+let f = e.target.files[0];
+if (!f) {
+return;
+}
+let r = new FileReader();
+r.onload = function() {
+localStorage.setItem('foto', r.result);
+tampilDiri();
+};
+r.readAsDataURL(f);
+};
+async function catat() {
+let d = diri();
+let data = {};
+data.namaDiri = d.nama || '';
+data.instansi = d.instansi || '';
+data.jabatan = d.jabatan || '';
+data.kode = kodeSaya();
+data.terakhir = Date.now();
+await db.collection('perangkat').doc(deviceId).set(data, { merge: true });
+}
+setInterval(function() {
+if (el('loginOverlay').style.display == 'none') {
+catat();
+}
+}, 30000);
+function hitung() {
+let k = isAdmin() ? beranda : kodeSaya();
+let on = perangkat.filter(function(x) {
+return (!k || x.kode == k) && Date.now() - x.terakhir < 60000;
+});
+let tot = akun.filter(function(x) {
+return !k || x.kode == k;
+});
+el('onlineTotal').textContent = on.length;
+el('visitorTotal').textContent = tot.length;
+el('ringkasTertaut').textContent = '🟢 ' + on.length + ' online · 👥 ' + tot.length + ' pengguna';
+}
+function gantiBeranda() {
+beranda = el('instansiBeranda').value;
+render();
+}
+function gantiPerangkat() {
+kodePerangkat = el('instansiPerangkat').value;
+renderPerangkat();
+}
+function isiKode() {
+let o = '';
+kodeData.forEach(function(x) {
+o += '<option value="' + esc(x.kode) + '">' + esc(x.namaRuangan) + ' (' + esc(x.kode) + ')</option>';
+});
+let a = el('instansiBeranda').value;
+let b = el('filterKode').value;
+let c = el('kodeInput').value;
+let d = el('instansiPerangkat').value;
+el('instansiBeranda').innerHTML = '<option value="">Semua Instansi</option>' + o;
+el('filterKode').innerHTML = '<option value="">Semua Instansi</option>' + o;
+el('instansiPerangkat').innerHTML = '<option value="">Semua Instansi</option>' + o;
+el('kodeInput').innerHTML = o;
+el('instansiBeranda').value = a;
+el('filterKode').value = b;
+el('kodeInput').value = c;
+el('instansiPerangkat').value = d;
+}
+function renderKode() {
+isiKode();
+aturJudul();
+let h = '';
+kodeData.forEach(function(x) {
+h += '<div class="recent">';
+h += '<b>' + esc(x.namaRuangan) + '</b> (' + esc(x.kode) + ') ';
+h += x.aktif ? '🟢 ' : '🔴 ';
+h += '<button class="btn alt" onclick="toggleKode(\'' + x.id + '\',' + !x.aktif + ')">';
+h += x.aktif ? 'Nonaktifkan' : 'Aktifkan';
+h += '</button> ';
+h += '<button class="btn red" onclick="hapusKode(\'' + x.id + '\')">Hapus</button>';
+h += '</div>';
+});
+el('daftarKode').innerHTML = h || 'Can aya kode.';
+}
+async function buatKode() {
+let n = el('kodeNama').value.trim();
+let k = el('kodeIsi').value.trim().toUpperCase();
+if (!n || !k) {
+alert('Isi nama jeung kode.');
+return;
+}
+await db.collection('kode').doc(k).set({ namaRuangan: n, kode: k, aktif: true });
+el('kodeNama').value = '';
+el('kodeIsi').value = '';
+}
+async function toggleKode(id, v) {
+await db.collection('kode').doc(id).update({ aktif: v });
+}
+async function hapusKode(id) {
+if (confirm('Hapus kode ieu?')) {
+await db.collection('kode').doc(id).delete();
+}
+}
+function renderTertaut() {
+let k = kodeSaya();
+let h = '';
+akun.forEach(function(x) {
+if (x.kode == k) {
+h += '<div class="recent"><b>' + esc(x.nama) + '</b>';
+h += '<div class="muted">' + esc(x.instansi) + ' · ' + esc(x.jabatan) + '</div></div>';
+}
+});
+perangkat.forEach(function(x) {
+if (x.kode == k && x.namaDiri) {
+h += '<div class="recent">';
+h += Date.now() - x.terakhir < 60000 ? '🟢 Online ' : '⚪ Offline ';
+h += '<b>' + esc(x.namaDiri) + '</b></div>';
+}
+});
+el('daftarTertaut').innerHTML = h || 'Can aya nu tertaut.';
+hitung();
+}
+function itemPerangkat(x) {
+let h = '<div class="recent">';
+h += Date.now() - x.terakhir < 60000 ? '🟢 Online ' : '⚪ Offline ';
+h += '<b>' + esc(x.namaDiri || 'Tanpa nama') + '</b>';
+h += '<div class="muted">' + esc(x.instansi) + ' · ' + esc(x.jabatan) + ' · ' + esc(x.kode) + '</div>';
+h += '<button class="btn ' + (x.blokir ? 'alt' : 'red') + '" onclick="toggleBlokir(\'' + x.id + '\',' + !x.blokir + ')">';
+h += x.blokir ? 'Buka Blokir' : 'Kaluarkeun';
+h += '</button></div>';
+return h;
+}
+function renderPerangkat() {
+let h = '';
+let b = '';
+perangkat.forEach(function(x) {
+if (kodePerangkat && x.kode != kodePerangkat) {
+return;
+}
+if (x.blokir) {
+b += itemPerangkat(x);
+} else {
+h += itemPerangkat(x);
+}
+});
+el('deviceList').innerHTML = h || 'Teu aya.';
+el('blacklist').innerHTML = b || 'Teu aya.';
+let s = perangkat.find(function(x) {
+return x.id == deviceId;
+});
+el('blokir').style.display = s && s.blokir ? 'flex' : 'none';
+}
+async function toggleBlokir(id, v) {
+await db.collection('perangkat').doc(id).update({ blokir: v });
+}
+function setJenis(j) {
+jenis = j;
+el('pilihKeluar').classList.toggle('aktif', j == 'keluar');
+el('pilihMasuk').classList.toggle('aktif', j == 'masuk');
+el('labelOrang').textContent = j == 'keluar' ? 'Tujuan *' : 'Pengirim *';
+}
+function setDaftar(j) {
+daftar = j;
+el('daftarKeluar').classList.toggle('aktif', j == 'keluar');
+el('daftarMasuk').classList.toggle('aktif', j == 'masuk');
+el('thOrang').textContent = j == 'keluar' ? 'Tujuan' : 'Pengirim';
+render();
+}
+el('photo').onchange = function(e) {
+let f = e.target.files[0];
+if (!f) {
+return;
+}
+if (f.size > 700 * 1024) {
+alert('Leuwih ti 700KB.');
+return;
+}
+let r = new FileReader();
+r.onload = function() {
+fotoData = r.result;
+el('preview').src = fotoData;
+el('preview').style.display = 'block';
+};
+r.readAsDataURL(f);
+};
+el('suratForm').onsubmit = async function(e) {
+e.preventDefault();
+let k = isAdmin() ? el('kodeInput').value : kodeSaya();
+if (!k) {
+alert('Kode kosong.');
+return;
+}
+let d = {};
+d.number = el('number').value;
+d.date = el('date').value;
+d.recipient = el('recipient').value;
+d.subject = el('subject').value;
+d.summary = el('summary').value;
+d.photo = fotoData;
+d.kode = k;
+let c = jenis == 'keluar' ? 'letters' : 'masuk';
+if (editId) {
+await db.collection(c).doc(editId).update(d);
+} else {
+await db.collection(c).add(d);
+}
+resetForm();
+setDaftar(jenis);
+showPage('list');
+};
+function resetForm() {
+editId = null;
+fotoData = '';
+el('suratForm').reset();
+el('preview').style.display = 'none';
+el('saveBtn').textContent = 'Simpan Surat';
+el('cancelBtn').hidden = true;
+}
+el('cancelBtn').onclick = resetForm;
+function dataDaftar() {
+return daftar == 'keluar' ? letters : masuk;
+}
+function saring(d, semua) {
+let k = isAdmin() ? (semua ? '' : el('filterKode').value) : kodeSaya();
+return d.filter(function(x) {
+return !k || x.kode == k;
+});
+}
+function render() {
+let semua = letters.concat(masuk);
+let b = [];
+if (isAdmin() && beranda) {
+b = semua.filter(function(x) {
+return x.kode == beranda;
+});
+} else {
+b = saring(semua, true);
+}
+el('total').textContent = b.length;
+let bl = new Date().toISOString().slice(0, 7);
+el('monthTotal').textContent = b.filter(function(x) {
+return (x.date || '').startsWith(bl);
+}).length;
+let h = '';
+b.slice(0, 5).forEach(function(x) {
+h += '<div class="recent"><b>' + esc(x.number) + '</b> · ' + esc(x.subject) + '</div>';
+});
+el('recent').innerHTML = h || 'Can aya surat.';
+let q = el('search').value.toLowerCase();
+let rows = saring(dataDaftar()).filter(function(x) {
+return JSON.stringify(x).toLowerCase().includes(q);
+});
+let t = '';
+rows.forEach(function(x, i) {
+t += '<tr>';
+t += '<td>' + (i + 1) + '</td>';
+t += '<td>' + esc(x.number) + '</td>';
+t += '<td>' + esc(x.date) + '</td>';
+t += '<td>' + esc(x.recipient) + '</td>';
+t += '<td>' + esc(x.subject) + '</td>';
+t += '<td>' + esc(x.kode) + '</td>';
+t += '<td>' + (x.photo ? '<img class="thumb" src="' + x.photo + '">' : '-') + '</td>';
+t += '<td>';
+if (!tamu) {
+t += '<button class="btn alt" onclick="editSurat(\'' + x.id + '\')">Edit</button> ';
+t += '<button class="btn red" onclick="hapusSurat(\'' + x.id + '\')">Hapus</button>';
+}
+t += '</td></tr>';
+});
+el('tbody').innerHTML = t;
+hitung();
+}
+el('search').oninput = render;
+el('filterKode').onchange = render;
+function editSurat(id) {
+let x = dataDaftar().find(function(y) {
+return y.id == id;
+});
+if (!x) {
+return;
+}
+setJenis(daftar);
+editId = id;
+fotoData = x.photo || '';
+el('number').value = x.number || '';
+el('date').value = x.date || '';
+el('recipient').value = x.recipient || '';
+el('subject').value = x.subject || '';
+el('summary').value = x.summary || '';
+if (isAdmin()) {
+el('kodeInput').value = x.kode || '';
+}
+el('saveBtn').textContent = 'Simpan Perubahan';
+el('cancelBtn').hidden = false;
+showPage('input');
+}
+async function hapusSurat(id) {
+if (confirm('Hapus surat?')) {
+await db.collection(daftar == 'keluar' ? 'letters' : 'masuk').doc(id).delete();
+}
+}
+function cetakBulan() {
+let b = el('bulan').value;
+if (!b) {
+alert('Pilih bulan.');
+return;
+}
+let rows = saring(dataDaftar()).filter(function(x) {
+return (x.date || '').startsWith(b);
+});
+let w = window.open('');
+let h = '<h2>Surat ' + daftar + ' ' + b + '</h2>';
+rows.forEach(function(x) {
+h += '<p>' + esc(x.number) + ' · ' + esc(x.date) + ' · ' + esc(x.subject) + '</p>';
+});
+w.document.write(h);
+w.document.close();
+w.print();
+}
+db.collection('letters').onSnapshot(function(s) {
+letters = s.docs.map(function(d) {
+let x = d.data();
+x.id = d.id;
+return x;
+});
+render();
+});
+db.collection('masuk').onSnapshot(function(s) {
+masuk = s.docs.map(function(d) {
+let x = d.data();
+x.id = d.id;
+return x;
+});
+render();
+});
+db.collection('kode').onSnapshot(function(s) {
+kodeData = s.docs.map(function(d) {
+let x = d.data();
+x.id = d.id;
+return x;
+});
+renderKode();
+render();
+});
+db.collection('akun').onSnapshot(function(s) {
+akun = s.docs.map(function(d) {
+let x = d.data();
+x.id = d.id;
+return x;
+});
+renderTertaut();
+});
+db.collection('perangkat').onSnapshot(function(s) {
+perangkat = s.docs.map(function(d) {
+let x = d.data();
+x.id = d.id;
+return x;
+});
+renderPerangkat();
+renderTertaut();
+});
+if (tamu) {
+masukApp();
+}
+</script>
+</body>
+</html>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
