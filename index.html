@@ -1135,20 +1135,22 @@ h += '<div class="muted">' + esc(x.instansi) + ' · ' + esc(x.jabatan) + '</div>
 el('daftarTertaut').innerHTML = h || 'Can aya nu tertaut.';
 hitungPengguna();
 }
-function pilihInstansi() {
+function isiDropdownPerangkat() {
 let pilihan = [];
 perangkat.concat(akunData).forEach(function(x) {
 if (x.instansi && !pilihan.includes(x.instansi)) pilihan.push(x.instansi);
 });
 pilihan.sort();
-if (!pilihan.length) { alert('Can aya instansi.'); return; }
-let teks = 'Mau cek instansi mana?\n';
-pilihan.forEach(function(nama, i) { teks += (i + 1) + '. ' + nama + '\n'; });
-let pilih = prompt(teks);
-if (!pilih) return;
-instansiPerangkat = pilihan[Number(pilih) - 1] || '';
-el('isiPerangkat').style.display = 'block';
-el('sembunyiBtn').style.display = 'block';
+let dipilih = el('instansiPerangkatDropdown').value;
+let h = '<option value="">Semua Instansi</option>';
+pilihan.forEach(function(nama) {
+h += '<option value="' + esc(nama) + '">' + esc(nama) + '</option>';
+});
+el('instansiPerangkatDropdown').innerHTML = h;
+el('instansiPerangkatDropdown').value = dipilih;
+}
+function gantiInstansiPerangkat() {
+instansiPerangkat = el('instansiPerangkatDropdown').value;
 renderPerangkat();
 }
 function sembunyikanPerangkat() {
@@ -1168,6 +1170,7 @@ h += '<div class="muted">Kode: ' + esc(x.kode || '-') + '</div>';
 return h;
 }
 function renderPerangkat() {
+isiDropdownPerangkat();
 hitungPengguna();
 let semua = perangkat.filter(function(x) { return !x.diblokir && !x.tersembunyi; });
 let aktif = instansiPerangkat ? semua.filter(function(x) { return x.instansi === instansiPerangkat; }) : semua;
