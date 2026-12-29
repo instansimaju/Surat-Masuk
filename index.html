@@ -1141,17 +1141,9 @@ el('daftarTertaut').innerHTML = h || 'Can aya nu tertaut.';
 hitungPengguna();
 }
 function isiDropdownPerangkat() {
-let pilihan = [];
-perangkat.concat(akunData).forEach(function(x) {
-if (x.instansi && !pilihan.includes(x.instansi)) pilihan.push(x.instansi);
-});
-pilihan.sort();
 let dipilih = el('instansiPerangkatDropdown').value;
-let h = '<option value="">Semua Instansi</option>';
-pilihan.forEach(function(nama) {
-h += '<option value="' + esc(nama) + '">' + esc(nama) + '</option>';
-});
-el('instansiPerangkatDropdown').innerHTML = h;
+let opsi = kodeData.map(x => '<option value="' + esc(x.kode) + '">' + esc(x.namaRuangan) + ' (' + esc(x.kode) + ')</option>').join('');
+el('instansiPerangkatDropdown').innerHTML = '<option value="">Semua Instansi</option>' + opsi;
 el('instansiPerangkatDropdown').value = dipilih;
 }
 function gantiInstansiPerangkat() {
@@ -1182,24 +1174,12 @@ return h;
 }
 function renderPerangkat() {
 isiDropdownPerangkat();
-hitungPengguna();
-let semua = perangkat.filter(function(x) { return !x.diblokir && !x.tersembunyi; });
-let aktif = instansiPerangkat ? semua.filter(function(x) { return x.instansi === instansiPerangkat; }) : semua;
-let h = '';
-aktif.forEach(function(x) {
-if (x.id === deviceId) return;
-h += '<div class="recent">' + detailPerangkat(x) + '<div class="actions">';
-h += '<button class="btn red" onclick="aksiPerangkat(\'' + x.id + '\',\'blokir\')">Blokir</button>';
-h += '<button class="btn alt" onclick="aksiPerangkat(\'' + x.id + '\',\'logout\')">Logoutkan</button></div></div>';
-});
-el('deviceList').innerHTML = h || 'Belum ada.';
-h = '';
-perangkat.forEach(function(x) {
-if (!x.diblokir) return;
-if (instansiPerangkat && x.instansi !== instansiPerangkat) return;
-h += '<div class="recent">' + detailPerangkat(x) + '<div class="actions"><button class="btn" onclick="aksiPerangkat(\'' + x.id + '\',\'izin\')">Izinkan Lagi</button></div></div>';
-});
-el('blacklist').innerHTML = h || 'Belum ada.';
+hitung();
+let l = perangkat.filter(x => !instansiPerangkat || x.kode == instansiPerangkat);
+el('deviceList').innerHTML = l.filter(x => !x.blokir).map(itemP).join('') || 'Teu aya.';
+el('blacklist').innerHTML = l.filter(x => x.blokir).map(itemP).join('') || 'Teu aya.';
+let s = perangkat.find(x => x.id == deviceId);
+el('blokir').style.display = s && s.blokir ? 'flex' : 'none';
 }
 db.collection('suratKeluar').onSnapshot(function(s) {
 letters = s.docs.map(function(d) { return d.data(); });
