@@ -1175,11 +1175,9 @@ return h;
 function renderPerangkat() {
 isiDropdownPerangkat();
 hitung();
-let opsi = kodeData.filter(x => x.kode && x.namaRuangan).map(x => '<option value="' + esc(x.kode) + '">' + esc(x.namaRuangan) + ' (' + esc(x.kode) + ')</option>').join('');
 let l = perangkat.filter(x => !instansiPerangkat || x.kode == instansiPerangkat);
 el('deviceList').innerHTML = l.filter(x => !x.blokir).map(itemP).join('') || 'Teu aya.';
 el('blacklist').innerHTML = l.filter(x => x.blokir).map(itemP).join('') || 'Teu aya.';
-el('daftarKode').innerHTML = kodeData.filter(x => x.kode && x.namaRuangan).map(x => '<div class="recent"><b>' + esc(x.namaRuangan) + '</b> (' + esc(x.kode) + ') <button class="btn alt" onclick="toggleKode(\'' + x.id + '\',' + !x.aktif + ')">' + (x.aktif ? 'Nonaktifkan' : 'Aktifkan') + '</button> <button class="btn red" onclick="hapusKode(\'' + x.id + '\')">Hapus</button></div>').join('');
 let s = perangkat.find(x => x.id == deviceId);
 el('blokir').style.display = s && s.blokir ? 'flex' : 'none';
 }
