@@ -762,6 +762,17 @@ el('daftarEmail').value = email;
 el('daftarPass').value = '';
 tampilDaftar();
 }
+async function kodeAktif(data) {
+if (!data || !data.kode) return true;
+if (data.role === 'admin') return true;
+try {
+let doc = await db.collection('instansi').doc(data.kode).get();
+if (!doc.exists) return true;
+return doc.data().aktif !== false;
+} catch (err) {
+return true;
+}
+}
 async function masukSosial(nama) {
 el('sosialError').textContent = '';
 let provider = nama === 'google' ? new firebase.auth.GoogleAuthProvider() : nama === 'facebook' ? new firebase.auth.FacebookAuthProvider() : new firebase.auth.GithubAuthProvider();
