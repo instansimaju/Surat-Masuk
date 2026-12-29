@@ -1128,14 +1128,11 @@ let kode = localStorage.getItem('kode') || '';
 let h = '';
 akunData.forEach(function(x) {
 if (x.kode !== kode) return;
-h += '<div class="recent"><b>' + esc(x.nama) + '</b>';
+let p = perangkat.find(function(y) { return y.kode == kode && y.namaDiri == x.nama; });
+let online = p && Date.now() - p.terakhir < 60000;
+h += '<div class="recent">' + (online ? '🟢 ' : '⚪ ') + '<b>' + esc(x.nama) + '</b>';
 h += '<div class="muted">' + esc(x.instansi) + ' · ' + esc(x.jabatan) + '</div>';
 h += '<div class="muted">' + esc(x.email) + '</div></div>';
-});
-perangkat.forEach(function(x) {
-if (x.kode !== kode || !x.namaDiri) return;
-h += '<div class="recent">' + (Date.now() - x.terakhir < 60000 ? '🟢 Online' : '⚪ Offline') + ' <b>' + esc(x.namaDiri) + '</b>';
-h += '<div class="muted">' + esc(x.instansi) + ' · ' + esc(x.jabatan) + '</div></div>';
 });
 el('daftarTertaut').innerHTML = h || 'Can aya nu tertaut.';
 hitungPengguna();
