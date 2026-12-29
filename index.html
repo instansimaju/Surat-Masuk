@@ -749,24 +749,11 @@ isiKodePilihan();
 hitungPengguna();
 renderTertaut();
 }
-async function checkLogin() {
+function checkLogin() {
 el('loginOverlay').style.display = sessionStorage.getItem('login') === '1' ? 'none' : 'flex';
 if (sessionStorage.getItem('login') === '1') {
 aturRole();
-if (!getDiri() && !tamu) {
-let email = localStorage.getItem('email') || '';
-if (email) {
-let doc = await db.collection('akun').doc(email).get();
-if (doc.exists) {
-let a = doc.data();
-localStorage.setItem('diri', JSON.stringify({nama: a.nama, instansi: a.instansi, jabatan: a.jabatan}));
-localStorage.setItem('kode', a.kode || '');
 tampilDiri();
-return;
-}
-}
-bukaDiri();
-}
 }
 }
 async function masukAkun(r, akun) {
