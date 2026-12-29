@@ -516,16 +516,14 @@ transform: scale(.94);
 <div id="daftarKode"></div>
 </div>
 <div class="card" id="kartuPerangkat" style="display:none">
-<h2>📱 Perangkat</h2>
-<div class="actions">
-<button class="btn" type="button" onclick="pilihInstansi()">👁️ Lihat</button>
-<button class="btn alt" type="button" id="sembunyiBtn" onclick="sembunyikanPerangkat()" style="display:none">🙈 Sembunyikan</button>
-</div>
-<div id="isiPerangkat" style="display:none">
-<div id="deviceList"></div>
+<h2>📱 Perangkat Tertaut</h2>
+<label>🏢 Pilih Instansi</label>
+<select id="instansiPerangkatDropdown" onchange="gantiInstansiPerangkat()">
+<option value="">Semua Instansi</option>
+</select>
+<div id="deviceList" style="margin-top:12px"></div>
 <h2>⛔ Daftar Hitam</h2>
 <div id="blacklist"></div>
-</div>
 </div>
 </section>
 </main>
