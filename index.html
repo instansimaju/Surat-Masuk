@@ -521,9 +521,14 @@ transform: scale(.94);
 <select id="instansiPerangkatDropdown" onchange="gantiInstansiPerangkat()">
 <option value="">Semua Instansi</option>
 </select>
-<div id="deviceList" style="margin-top:12px"></div>
+<div class="actions">
+<button class="btn alt" type="button" id="sembunyiBtn" onclick="sembunyikanPerangkat()">Sembunyikan</button>
+</div>
+<div id="isiPerangkat">
+<div id="deviceList"></div>
 <h2>⛔ Daftar Hitam</h2>
 <div id="blacklist"></div>
+</div>
 </div>
 </section>
 </main>
@@ -1154,9 +1159,15 @@ instansiPerangkat = el('instansiPerangkatDropdown').value;
 renderPerangkat();
 }
 function sembunyikanPerangkat() {
-instansiPerangkat = '';
-el('isiPerangkat').style.display = 'none';
-el('sembunyiBtn').style.display = 'none';
+let isi = el('isiPerangkat');
+let btn = el('sembunyiBtn');
+if (isi.style.display == 'none') {
+isi.style.display = 'block';
+btn.textContent = 'Sembunyikan';
+} else {
+isi.style.display = 'none';
+btn.textContent = 'Lihat';
+}
 }
 async function aksiPerangkat(id, aksi) {
 if (!confirm('Yakin?')) return;
