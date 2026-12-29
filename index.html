@@ -1,4 +1,4 @@
- <!doctype html>
+<!doctype html>
 <html lang="id">
 <head>
 <meta charset="utf-8">
@@ -658,15 +658,6 @@ await db.collection('perangkat').doc(deviceId).set(data, {merge: true});
 }
 function tampilDiri() {
 let d = getDiri() || {};
-if (!d.nama) {
-let email = localStorage.getItem('email') || '';
-let a = akunData.find(function(x) { return x.email === email; });
-if (a) {
-d = {nama: a.nama, instansi: a.instansi, jabatan: a.jabatan};
-localStorage.setItem('diri', JSON.stringify(d));
-localStorage.setItem('kode', a.kode || '');
-}
-}
 let h = '';
 h += '<div class="baris"><div class="judul">👤 Nama <a class="link" onclick="editSatu(\'nama\')">✏️</a></div><div class="nilai">' + esc(d.nama || '-') + '</div></div>';
 h += '<div class="baris"><div class="judul">🏢 Instansi <a class="link" onclick="editSatu(\'instansi\')">✏️</a></div><div class="nilai">' + esc(d.instansi || '-') + '</div></div>';
@@ -753,7 +744,7 @@ function checkLogin() {
 el('loginOverlay').style.display = sessionStorage.getItem('login') === '1' ? 'none' : 'flex';
 if (sessionStorage.getItem('login') === '1') {
 aturRole();
-tampilDiri();
+if (!getDiri() && !tamu) bukaDiri();
 }
 }
 async function masukAkun(r, akun) {
