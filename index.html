@@ -150,7 +150,6 @@ overflow: auto;
 table {
 width:100%;
 border-collapse:collapse;
-table-layout:fixed;
 min-width: 700px;
 }
 th, td {
@@ -1050,12 +1049,16 @@ w.document.write(
 '<style>' +
 'body{font-family:Arial;padding:20px}' +
 'h2{text-align:center;margin-bottom:20px}' +
-'table{width:100%;border-collapse:collapse}' +
+'table{width:100%;border-collapse:collapse;table-layout:fixed}' +
 'th,td{border:1px solid #333;padding:8px;text-align:left;font-size:13px}' +
 'th{background:#e8eef5;text-align:center}' +
 '</style></head><body>' +
 '<h2>' + judul + '</h2>' +
-'<table><thead><tr>' +
+'<col style="width:5%">' +
+'<col style="width:18%">' +
+'<col style="width:15%">' +
+'<col style="width:25%">' +
+'<col style="width:37%">' +
 '<th>No</th>' +
 '<th>Nomor Surat</th>' +
 '<th>Tanggal</th>' +
