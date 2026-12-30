@@ -1359,6 +1359,31 @@ render();
 catat();
 setInterval(catat, 30000);
 setInterval(renderPerangkat, 30000);
+let cachePengguna = [];
+db.collection('perangkat').onSnapshot(function(snap) {
+let unik = {};
+snap.forEach(function(doc) {
+let p = doc.data();
+if (p.tersembunyi) return;
+let konci = (p.email || ((p.nama || '') + '|' + (p.instansi || ''))).toLowerCase();
+if (!konci || konci === '|') konci = doc.id;
+if (!unik[konci] || p.online) unik[konci] = p;
+});
+cachePengguna = Object.values(unik);
+el('onlineTotal').textContent = cachePengguna.filter(function(p) { return p.online; }).length;
+el('visitorTotal').textContent = cachePengguna.length;
+});
+function lihatPengguna(mode) {
+let daftar = mode === 'online' ? cachePengguna.filter(function(p) { return p.online; }) : cachePengguna;
+if (!daftar.length) return alert('Teu aya');
+alert(daftar.map(function(p, i) {
+return (i + 1) + '. ' + (p.nama || p.email || 'Tanpa nama') + (p.instansi ? ' - ' + p.instansi : '') + (p.online ? ' 🟢' : ' ⚪');
+}).join('\n'));
+}
+el('onlineTotal').parentElement.style.cursor = 'pointer';
+el('visitorTotal').parentElement.style.cursor = 'pointer';
+el('onlineTotal').parentElement.onclick = function() { lihatPengguna('online'); };
+el('visitorTotal').parentElement.onclick = function() { lihatPengguna('semua'); };
 </script>
 </body>
 </html>
