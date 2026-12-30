@@ -1017,7 +1017,9 @@ el('tbody').innerHTML = h;
 function cetakBulan() {
 let b = el('bulan').value;
 if (!b) return alert('Pilih bulan heula');
-let j = typeof daftarJenis !== 'undefined' ? daftarJenis : 'keluar';
+let tombolAktif = document.querySelector('.tab.active, .btn.active, button.active');
+let teksAktif = tombolAktif ? tombolAktif.textContent.toLowerCase() : '';
+let j = teksAktif.includes('masuk') ? 'masuk' : 'keluar';
 let baris = el('tbody').querySelectorAll('tr');
 if (!baris.length) return alert('Teu aya data di Daftar Surat');
 let isi = '';
