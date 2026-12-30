@@ -1021,7 +1021,6 @@ let tombolAktif = document.querySelector('.tab.active, .btn.active, button.activ
 let teksAktif = tombolAktif ? tombolAktif.textContent.toLowerCase() : '';
 let j = teksAktif.includes('masuk') ? 'masuk' : 'keluar';
 let baris = el('tbody').querySelectorAll('tr');
-if (!baris.length) return alert('Teu aya data di Daftar Surat');
 let isi = '';
 baris.forEach(function(tr) {
 let td = tr.querySelectorAll('td');
@@ -1035,7 +1034,7 @@ isi += '<tr>' +
 '</tr>';
 });
 let ngaranBulan = new Date(b + '-01').toLocaleDateString('id-ID', {month: 'long', year: 'numeric'});
-let judul = 'Surat ' + j + ' ' + ngaranBulan;
+let judul = 'Daftar Surat ' + (j === 'masuk' ? 'Masuk' : 'Keluar') + ' ' + ngaranBulan;
 let kolomOrang = j === 'keluar' ? 'Tujuan' : 'Pengirim';
 let w = window.open('', '_blank');
 w.document.write(
