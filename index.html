@@ -1017,9 +1017,7 @@ el('tbody').innerHTML = h;
 function cetakBulan() {
 let b = el('bulan').value;
 if (!b) return alert('Pilih bulan heula');
-let tombolAktif = document.querySelector('.tab.active, .btn.active, button.active');
-let teksAktif = tombolAktif ? tombolAktif.textContent.toLowerCase() : '';
-let j = teksAktif.includes('masuk') ? 'masuk' : 'keluar';
+let j = daftar;
 let baris = el('tbody').querySelectorAll('tr');
 let isi = '';
 baris.forEach(function(tr) {
