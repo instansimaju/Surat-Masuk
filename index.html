@@ -747,8 +747,32 @@ aturRole();
 if (!getDiri() && !tamu) bukaDiri();
 }
 }
-async function prosesSosial(user, nama) {
-let email = (user.email || '').toLowerCase();
+async function masukAkun(r, akun) {
+tamu = false;
+sessionStorage.setItem('login', '1');
+sessionStorage.setItem('role', r);
+sessionStorage.removeItem('tamu');
+if (akun) {
+localStorage.setItem('diri', JSON.stringify({nama: akun.nama, instansi: akun.instansi, jabatan: akun.jabatan}));
+localStorage.setItem('kode', akun.kode || '');
+localStorage.setItem('email', akun.email || '');
+tampilDiri();
+}
+checkLogin();
+render();
+await catat();
+}
+async function kodeAktif(akun) {
+if (akun.role === 'admin') return true;
+let doc = await db.collection('kode').doc(akun.kode).get();
+return doc.exists && doc.data().aktif;
+}
+async function masukSosial(nama) {
+el('sosialError').textContent = '';
+let provider = nama === 'google' ? new firebase.auth.GoogleAuthProvider() : nama === 'facebook' ? new firebase.auth.FacebookAuthProvider() : new firebase.auth.GithubAuthProvider();
+try {
+let hasil = await auth.signInWithPopup(provider);
+let email = (hasil.user.email || '').toLowerCase();
 if (!email) { el('sosialError').textContent = 'Teu aya email.'; return; }
 let doc = await db.collection('akun').doc(email).get();
 if (doc.exists) {
@@ -757,46 +781,14 @@ await masukAkun(doc.data().role || 'biasa', doc.data());
 return;
 }
 sosial = {email: email, cara: nama};
-el('daftarNama').value = user.displayName || '';
+el('daftarNama').value = hasil.user.displayName || '';
 el('daftarEmail').value = email;
 el('daftarPass').value = '';
 tampilDaftar();
-}
-async function kodeAktif(data) {
-if (!data || !data.kode) return true;
-if (data.role === 'admin') return true;
-try {
-let doc = await db.collection('instansi').doc(data.kode).get();
-if (!doc.exists) return true;
-return doc.data().aktif !== false;
 } catch (err) {
-return true;
-}
-}
-async function masukSosial(nama) {
-el('sosialError').textContent = '';
-let provider = nama === 'google' ? new firebase.auth.GoogleAuthProvider() : nama === 'facebook' ? new firebase.auth.FacebookAuthProvider() : new firebase.auth.GithubAuthProvider();
-try {
-let hasil = await auth.signInWithPopup(provider);
-await prosesSosial(hasil.user, nama);
-} catch (err) {
-if (err.code === 'auth/popup-blocked' || err.code === 'auth/cancelled-popup-request' || err.code === 'auth/operation-not-supported-in-this-environment') {
-localStorage.setItem('sosialCara', nama);
-await auth.signInWithRedirect(provider);
-return;
-}
 el('sosialError').textContent = err.code === 'auth/operation-not-allowed' ? nama + ' can diaktipkeun di Firebase.' : err.code === 'auth/popup-closed-by-user' ? '' : err.message;
 }
 }
-async function cekRedirectSosial() {
-try {
-let hasil = await auth.getRedirectResult();
-if (hasil.user) await prosesSosial(hasil.user, localStorage.getItem('sosialCara') || 'google');
-} catch (err) {
-el('sosialError').textContent = err.message;
-}
-}
-cekRedirectSosial();
 el('daftarForm').onsubmit = async function(e) {
 e.preventDefault();
 let kode = el('daftarKode').value.trim().toUpperCase();
@@ -1136,11 +1128,14 @@ let kode = localStorage.getItem('kode') || '';
 let h = '';
 akunData.forEach(function(x) {
 if (x.kode !== kode) return;
-let p = perangkat.find(function(y) { return y.kode == kode && y.namaDiri == x.nama; });
-let online = p && Date.now() - p.terakhir < 60000;
-h += '<div class="recent">' + (online ? '🟢 ' : '⚪ ') + '<b>' + esc(x.nama) + '</b>';
+h += '<div class="recent"><b>' + esc(x.nama) + '</b>';
 h += '<div class="muted">' + esc(x.instansi) + ' · ' + esc(x.jabatan) + '</div>';
 h += '<div class="muted">' + esc(x.email) + '</div></div>';
+});
+perangkat.forEach(function(x) {
+if (x.kode !== kode || !x.namaDiri) return;
+h += '<div class="recent">' + (Date.now() - x.terakhir < 60000 ? '🟢 Online' : '⚪ Offline') + ' <b>' + esc(x.namaDiri) + '</b>';
+h += '<div class="muted">' + esc(x.instansi) + ' · ' + esc(x.jabatan) + '</div></div>';
 });
 el('daftarTertaut').innerHTML = h || 'Can aya nu tertaut.';
 hitungPengguna();
@@ -1240,3 +1235,4 @@ setInterval(renderPerangkat, 30000);
 </script>
 </body>
 </html>
+Sok ah panggantiken wae eta Tina kode urang
