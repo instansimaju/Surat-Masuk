@@ -25,6 +25,51 @@ linear-gradient(160deg, #16a34a, #062b12);
 color: white;
 padding: 14px;
 }
+.side, .overlay {
+position: relative;
+overflow: hidden;
+}
+.side::before, .overlay::before {
+content: "✦    ✧      ✦     ✧    ✦\A   ✧     ✦       ✧      ✦\A      ✦      ✧     ✦    ✧";
+white-space: pre;
+position: absolute;
+inset: 8px;
+color: white;
+font-size: 18px;
+line-height: 2.2;
+text-shadow: 0 0 8px #ffffff, 0 0 18px #4ade80, 0 0 30px #22c55e;
+animation: kedip 1.6s ease-in-out infinite alternate;
+pointer-events: none;
+}
+.side > *, .overlay > * {
+position: relative;
+z-index: 1;
+}
+@keyframes kedip {
+from { opacity: .45; }
+to { opacity: 1; }
+}
+.btn, .pilihan button.aktif, .nav button.active {
+background: linear-gradient(160deg, #22c55e, #15803d);
+color: white;
+box-shadow: 0 0 12px #22c55e99, 0 0 24px #16a34a55;
+}
+.alt {
+background: #dcfce7;
+color: #14532d;
+box-shadow: 0 0 10px #4ade8066;
+}
+.kamera {
+background: linear-gradient(160deg, #22c55e, #15803d);
+box-shadow: 0 0 16px #22c55eaa;
+}
+.link {
+color: #16a34a;
+}
+.batang {
+background: linear-gradient(180deg, #4ade80, #15803d);
+box-shadow: 0 0 10px #22c55e88;
+}
 .brand {
 font-size: 20px;
 font-weight: bold;
