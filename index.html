@@ -1025,7 +1025,7 @@ return d.data();
 }).filter(function(x) {
 return String(x.date || '').slice(0, 7) === b;
 }).filter(function(x) {
-return !x.jenis || String(x.jenis).toLowerCase() === j;
+return !x.jenis || x.jenis === j;
 }).filter(function(x) {
 return !kode || x.kode === kode;
 }).sort(function(a, c) {
