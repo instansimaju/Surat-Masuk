@@ -1172,64 +1172,15 @@ h += '<div class="muted">' + esc(x.instansi || '-') + ' · ' + esc(x.jabatan || 
 h += '<div class="muted">Kode: ' + esc(x.kode || '-') + '</div>';
 return h;
 }
-function itemP(x) {
-let online = x.online && Date.now() - (x.terakhir || 0) < 90000;
-let status = (x.diblokir || x.blokir) ? '⛔ Diblokir' : online ? '🟢 Online' : '⚪ Offline';
-let waktu = x.terakhir ? new Date(x.terakhir).toLocaleString('id-ID') : '-';
-return '<div class="baris">' +
-'<div class="judul">' + (x.nama || 'Tanpa nama') + ' ' + status + '</div>' +
-'<div class="nilai">' + (x.email || '-') + '</div>' +
-'<div class="nilai">' + (x.instansi || '-') + ' • ' + (x.jabatan || '-') + '</div>' +
-'<div class="nilai">Kode: ' + (x.kode || '-') + ' • Role: ' + (x.role || '-') + '</div>' +
-'<div class="nilai">Terakhir: ' + waktu + '</div>' +
-'<div class="actions">' +
-'<button class="btn alt" onclick="aksiPerangkat(\'' + x.id + '\',\'keluar\')">Logout Paksa</button>' +
-((x.diblokir || x.blokir)
-? '<button class="btn" onclick="aksiPerangkat(\'' + x.id + '\',\'buka\')">Buka Blokir</button>'
-: '<button class="btn red" onclick="aksiPerangkat(\'' + x.id + '\',\'blokir\')">Blokir</button>') +
-'</div></div>';
+function renderPerangkat() {
+isiDropdownPerangkat();
+hitung();
+let l = perangkat.filter(x => !instansiPerangkat || x.kode == instansiPerangkat);
+el('deviceList').innerHTML = l.filter(x => !x.blokir).map(itemP).join('') || 'Teu aya.';
+el('blacklist').innerHTML = l.filter(x => x.blokir).map(itemP).join('') || 'Teu aya.';
+let s = perangkat.find(x => x.id == deviceId);
+el('blokir').style.display = s && s.blokir ? 'flex' : 'none';
 }
-async function aksiPerangkat(id, aksi) {
-let data = {};
-if (aksi === 'blokir') data = {diblokir: true, blokir: true, online: false};
-if (aksi === 'buka') data = {diblokir: false, blokir: false, paksaKeluar: false};
-if (aksi === 'keluar') data = {paksaKeluar: true, online: false};
-await db.collection('perangkat').doc(id).set(data, {merge: true});
-renderPerangkat();
-}
-async function renderPerangkat() {
-if (!el('deviceList')) return;
-let snap = await db.collection('perangkat').get();
-let daftar = snap.docs.map(function(d) {
-let x = d.data();
-x.id = d.id;
-return x;
-});
-daftar.sort(function(a, b) {
-return (b.terakhir || 0) - (a.terakhir || 0);
-});
-let pilih = el('instansiPerangkatDropdown') ? el('instansiPerangkatDropdown').value : '';
-if (pilih) {
-daftar = daftar.filter(function(x) {
-return x.kode === pilih;
-});
-}
-let aktif = daftar.filter(function(x) {
-return !x.diblokir && !x.blokir;
-});
-let hideung = daftar.filter(function(x) {
-return x.diblokir || x.blokir;
-});
-el('deviceList').innerHTML = aktif.map(itemP).join('') || '<div class="muted">Can aya perangkat tertaut</div>';
-if (el('blacklist')) {
-el('blacklist').innerHTML = hideung.map(itemP).join('') || '<div class="muted">Daftar hitam kosong</div>';
-}
-}
-setInterval(function() {
-if (el('loginOverlay') && el('loginOverlay').style.display === 'none') {
-renderPerangkat();
-}
-}, 5000);
 db.collection('suratKeluar').onSnapshot(function(s) {
 letters = s.docs.map(function(d) { return d.data(); });
 isiKodePilihan();
