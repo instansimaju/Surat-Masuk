@@ -1360,24 +1360,35 @@ catat();
 setInterval(catat, 30000);
 setInterval(renderPerangkat, 30000);
 let cachePengguna = [];
+function keurOnline(p) {
+if (p.online || p.aktif || p.status === 'online') return true;
+let t = p.terakhirAktif || p.terakhir || p.lastSeen || p.waktu || p.updateTerakhir;
+if (t && t.toMillis) t = t.toMillis();
+return t && (Date.now() - t < 120000);
+}
+function ngaranJalma(p) {
+let n = p.namaPengguna || p.namaAkun || p.pengguna || p.pemilik || p.displayName || p.username || p.nama || p.email || '';
+if (n === 'Perangkat' || n === 'Android') n = p.email || '';
+return n;
+}
 db.collection('perangkat').onSnapshot(function(snap) {
 let unik = {};
 snap.forEach(function(doc) {
 let p = doc.data();
 if (p.tersembunyi) return;
-let konci = (p.email || ((p.nama || '') + '|' + (p.instansi || ''))).toLowerCase();
-if (!konci || konci === '|') konci = doc.id;
-if (!unik[konci] || p.online) unik[konci] = p;
+if (!p.instansi && !p.email && !ngaranJalma(p)) return;
+let konci = (p.email || (ngaranJalma(p) + '|' + (p.instansi || ''))).toLowerCase();
+if (!unik[konci] || keurOnline(p)) unik[konci] = p;
 });
 cachePengguna = Object.values(unik);
-el('onlineTotal').textContent = cachePengguna.filter(function(p) { return p.online; }).length;
+el('onlineTotal').textContent = cachePengguna.filter(keurOnline).length;
 el('visitorTotal').textContent = cachePengguna.length;
 });
 function lihatPengguna(mode) {
-let daftar = mode === 'online' ? cachePengguna.filter(function(p) { return p.online; }) : cachePengguna;
-if (!daftar.length) return alert('Teu aya');
+let daftar = mode === 'online' ? cachePengguna.filter(keurOnline) : cachePengguna;
+if (!daftar.length) return alert('Teu aya nu online');
 alert(daftar.map(function(p, i) {
-return (i + 1) + '. ' + (p.nama || p.email || 'Tanpa nama') + (p.instansi ? ' - ' + p.instansi : '') + (p.online ? ' 🟢' : ' ⚪');
+return (i + 1) + '. ' + (ngaranJalma(p) || 'Tanpa nama') + (p.instansi ? ' - ' + p.instansi : '') + (keurOnline(p) ? ' 🟢 Online' : ' ⚪ Offline');
 }).join('\n'));
 }
 el('onlineTotal').parentElement.style.cursor = 'pointer';
