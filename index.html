@@ -485,7 +485,7 @@ transform: scale(.94);
 </div>
 <div class="actions">
 <input type="month" id="bulan" style="width:auto">
-<button class="btn" onclick="cetakBulan()">Cetak Per Bulan</button>
+<button class="btn" onclick="cetakBulan()">Cetak</button>
 </div>
 </div>
 </section>
@@ -1014,18 +1014,59 @@ h += '</td></tr>';
 });
 el('tbody').innerHTML = h;
 }
-function cetakBulan() {
-let ym = el('bulan').value;
-let data = tampil(daftar === 'masuk' ? masuk : letters).filter(function(x) { return String(x.date).startsWith(ym); });
-if (!data.length) { alert('Teu aya data.'); return; }
-let h = '<html><body><h3>Surat ' + daftar + ' ' + ym + '</h3><table border="1" cellspacing="0" cellpadding="6">';
-data.forEach(function(x, i) {
-h += '<tr><td>' + (i + 1) + '</td><td>' + esc(x.number) + '</td><td>' + esc(x.date) + '</td><td>' + esc(x.sender || x.recipient) + '</td><td>' + esc(x.subject) + '</td></tr>';
+async function cetakBulan() {
+let b = el('bulan').value;
+if (!b) return alert('Pilih bulan heula');
+let j = typeof daftarJenis !== 'undefined' ? daftarJenis : 'keluar';
+let kode = el('filterKode') ? el('filterKode').value : '';
+let snap = await db.collection('surat').get();
+let daftar = snap.docs.map(function(d) {
+return d.data();
+}).filter(function(x) {
+return String(x.date || '').slice(0, 7) === b;
+}).filter(function(x) {
+return !x.jenis || x.jenis === j;
+}).filter(function(x) {
+return !kode || x.kode === kode;
+}).sort(function(a, c) {
+return String(a.date).localeCompare(String(c.date));
 });
-h += '</table><script>window.onload=function(){window.print()}<\/script></body></html>';
+let ngaranBulan = new Date(b + '-01').toLocaleDateString('id-ID', {month: 'long', year: 'numeric'});
+let judul = 'Surat ' + j + ' ' + ngaranBulan;
+let kolomOrang = j === 'keluar' ? 'Tujuan' : 'Pengirim';
+let isi = daftar.map(function(x, i) {
+return '<tr>' +
+'<td>' + (i + 1) + '</td>' +
+'<td>' + (x.number || '') + '</td>' +
+'<td>' + (x.date || '') + '</td>' +
+'<td>' + (x.recipient || '') + '</td>' +
+'<td>' + (x.subject || '') + '</td>' +
+'</tr>';
+}).join('');
 let w = window.open('', '_blank');
-w.document.write(h);
+w.document.write(
+'<html><head><title>' + judul + '</title>' +
+'<style>' +
+'body{font-family:Arial;padding:20px}' +
+'h2{text-align:center;margin-bottom:20px}' +
+'table{width:100%;border-collapse:collapse}' +
+'th,td{border:1px solid #333;padding:8px;text-align:left;font-size:13px}' +
+'th{background:#e8eef5;text-align:center}' +
+'</style></head><body>' +
+'<h2>' + judul + '</h2>' +
+'<table><thead><tr>' +
+'<th>No</th>' +
+'<th>Nomor Surat</th>' +
+'<th>Tanggal</th>' +
+'<th>' + kolomOrang + '</th>' +
+'<th>Perihal</th>' +
+'</tr></thead>' +
+'<tbody>' + isi + '</tbody></table>' +
+'</body></html>'
+);
 w.document.close();
+w.focus();
+w.print();
 }
 function render() {
 let semua = tampilBeranda(letters).concat(tampilBeranda(masuk));
