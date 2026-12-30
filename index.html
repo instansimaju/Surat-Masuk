@@ -1201,7 +1201,11 @@ isi.style.display = 'none';
 btn.textContent = 'Lihat';
 }
 }
-else if (aksi === 'logout') {
+async function aksiPerangkat(id, aksi) {
+if (!confirm('Yakin?')) return;
+let data = aksi === 'blokir' ? {diblokir: true} : aksi === 'logout' ? {logoutPaksa: true, tersembunyi: true} : {diblokir: false, tersembunyi: false, logoutPaksa: false};
+await db.collection('perangkat').doc(id).set(data, {merge: true});
+} else if (aksi === 'logout') {
 await ref.update({keluar: true, online: false});
 setTimeout(function() {
 ref.delete();
