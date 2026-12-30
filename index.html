@@ -1213,14 +1213,27 @@ h += '<div class="muted">' + esc(x.instansi || '-') + ' · ' + esc(x.jabatan || 
 h += '<div class="muted">Kode: ' + esc(x.kode || '-') + '</div>';
 return h;
 }
+function itemP(x) {
+let h = '<div class="recent">';
+h += detailPerangkat(x);
+h += '<div class="actions">';
+if (x.diblokir) {
+h += '<button class="btn" onclick="aksiPerangkat(\'' + x.id + '\',\'buka\')">Buka Blokir</button>';
+} else {
+h += '<button class="btn red" onclick="aksiPerangkat(\'' + x.id + '\',\'blokir\')">Blokir</button>';
+h += '<button class="btn alt" onclick="aksiPerangkat(\'' + x.id + '\',\'logout\')">Logout</button>';
+}
+h += '</div></div>';
+return h;
+}
 function renderPerangkat() {
 isiDropdownPerangkat();
-hitung();
+hitungPengguna();
 let l = perangkat.filter(x => !instansiPerangkat || x.kode == instansiPerangkat);
-el('deviceList').innerHTML = l.filter(x => !x.blokir).map(itemP).join('') || 'Teu aya.';
-el('blacklist').innerHTML = l.filter(x => x.blokir).map(itemP).join('') || 'Teu aya.';
+el('deviceList').innerHTML = l.filter(x => !x.diblokir).map(itemP).join('') || 'Teu aya.';
+el('blacklist').innerHTML = l.filter(x => x.diblokir).map(itemP).join('') || 'Teu aya.';
 let s = perangkat.find(x => x.id == deviceId);
-el('blokir').style.display = s && s.blokir ? 'flex' : 'none';
+el('blokir').style.display = s && s.diblokir ? 'flex' : 'none';
 }
 db.collection('suratKeluar').onSnapshot(function(s) {
 letters = s.docs.map(function(d) { return d.data(); });
