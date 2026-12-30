@@ -289,10 +289,6 @@ width: 80%;
 }
 button {
 cursor: pointer;
-transition: transform .12s ease;
-}
-button:active {
-transform: scale(.94);
 }
 </style>
 </head>
@@ -398,7 +394,7 @@ transform: scale(.94);
 <section class="page active" id="homePage">
 <div class="card" id="wrapInstansiBeranda" style="display:none">
 <label>🏢 Pilih Instansi</label>
-<select id="instansiBeranda" onchange="gantiInstansiBeranda()">
+<select id="instansiBeranda" onchange="renderSemua()">
 <option value="">Semua Instansi</option>
 </select>
 </div>
@@ -462,10 +458,10 @@ transform: scale(.94);
 </div>
 <div id="wrapFilter" style="display:none">
 <label>Kode / instansi</label>
-<select id="filterKode"></select>
+<select id="filterKode" onchange="renderSemua()"></select>
 </div>
 <label>Cari</label>
-<input id="search">
+<input id="search" oninput="renderSemua()">
 <div class="tablewrap">
 <table>
 <thead>
@@ -518,7 +514,7 @@ transform: scale(.94);
 <div class="card" id="kartuPerangkat" style="display:none">
 <h2>📱 Perangkat Tertaut</h2>
 <label>🏢 Pilih Instansi</label>
-<select id="instansiPerangkatDropdown" onchange="gantiInstansiPerangkat()">
+<select id="instansiPerangkatDropdown" onchange="renderPerangkat()">
 <option value="">Semua Instansi</option>
 </select>
 <div class="actions">
@@ -548,90 +544,50 @@ firebase.initializeApp(config);
 const db = firebase.firestore();
 const auth = firebase.auth();
 const KODE_ADMIN = '09M09R07';
-const FOTO_KOSONG = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 200'%3E%3Crect width='200' height='200' fill='%23eaf1fb'/%3E%3Ccircle cx='100' cy='72' r='34' fill='%231764a5'/%3E%3Cpath d='M28 200c8-46 38-68 72-68s64 22 72 68z' fill='%231764a5'/%3E%3C/svg%3E";
-const JABATAN = ['Kepala KUA','Penghulu','Penyuluh Agama Islam','Administrasi','Operator Layanan Operasional','Penata Layanan Operasional','Pengadministrasi Perkantoran'];
-let letters = [];
-let masuk = [];
-let perangkat = [];
-let kodeData = [];
-let akunData = [];
-let jenis = 'keluar';
-let daftar = 'keluar';
-let editId = null;
-let tempPhoto = '';
-let tempName = '';
+const FOTO_KOSONG = 'data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="200" height="200"><rect width="200" height="200" fill="%23eaf1fb"/><text x="100" y="115" font-size="70" text-anchor="middle">👤</text></svg>';
+let akun = null;
+let role = 'biasa';
 let sosial = null;
-let diblokir = false;
-let instansiPerangkat = '';
-let instansiBeranda = '';
-let tamu = sessionStorage.getItem('tamu') === '1';
+let jenis = 'keluar';
+let daftarJenis = 'keluar';
+let editId = null;
+let fotoData = '';
+let semuaSurat = [];
+let semuaKode = [];
+let semuaPerangkat = [];
+let deviceId = localStorage.getItem('deviceId');
+if (!deviceId) {
+deviceId = 'dev' + Date.now() + Math.random().toString(36).slice(2, 8);
+localStorage.setItem('deviceId', deviceId);
+}
 function el(id) {
 return document.getElementById(id);
 }
-let deviceId = localStorage.getItem('deviceId');
-if (!deviceId) {
-deviceId = 'dev-' + Date.now();
-localStorage.setItem('deviceId', deviceId);
-}
-function isiJabatan(id) {
-let s = el(id);
-s.innerHTML = '<option value="">Pilih jabatan</option>';
-JABATAN.concat(['Lainnya']).forEach(function(j) {
-let o = document.createElement('option');
-o.textContent = j;
-s.append(o);
+function esc(s) {
+return String(s || '').replace(/[&<>"']/g, function(c) {
+return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];
 });
+}
+function lihatPass(id, btn) {
+let x = el(id);
+x.type = x.type === 'password' ? 'text' : 'password';
+btn.textContent = x.type === 'password' ? '🙈' : '👁️';
+}
+const JABATAN = ['Kepala','Sekretaris','Bendahara','Staff','Guru','Operator','Lainnya'];
+function isiJabatan(id) {
+el(id).innerHTML = JABATAN.map(function(j) {
+return '<option>' + j + '</option>';
+}).join('');
+el(id).onchange = function() {
+el(id + 'Lain').style.display = this.value === 'Lainnya' ? 'block' : 'none';
+};
 }
 isiJabatan('daftarJabatan');
 isiJabatan('diriJabatan');
-function cekLain(a) {
-el(a + 'JabatanLain').style.display = el(a + 'Jabatan').value === 'Lainnya' ? 'block' : 'none';
-}
-el('daftarJabatan').onchange = function() { cekLain('daftar'); };
-el('diriJabatan').onchange = function() { cekLain('diri'); };
-function ambilJabatan(a) {
-return el(a + 'Jabatan').value === 'Lainnya' ? el(a + 'JabatanLain').value.trim() : el(a + 'Jabatan').value;
-}
-function setJabatan(a, nilai) {
-el(a + 'Jabatan').value = JABATAN.includes(nilai) ? nilai : nilai ? 'Lainnya' : '';
-if (!JABATAN.includes(nilai)) el(a + 'JabatanLain').value = nilai || '';
-cekLain(a);
-}
-function esc(v) {
-let d = document.createElement('div');
-d.textContent = v || '';
-return d.innerHTML;
-}
-function getDiri() {
-try { return JSON.parse(localStorage.getItem('diri') || 'null'); }
-catch (e) { return null; }
-}
-function role() {
-return sessionStorage.getItem('role') || 'admin';
-}
-function isAdmin() {
-return !tamu && role() !== 'biasa';
-}
-function kodeLingkup() {
-return isAdmin() ? instansiBeranda : localStorage.getItem('kode') || '';
-}
-function aturJudul() {
-if (isAdmin()) {
-el('brand').textContent = 'Arsip Surat';
-return;
-}
-let kode = localStorage.getItem('kode') || '';
-let x = kodeData.find(function(y) { return y.kode === kode; });
-let nama = x ? x.namaRuangan : getDiri() ? getDiri().instansi : '';
-el('brand').textContent = nama ? 'Arsip Surat ' + nama : 'Arsip Surat';
-}
-function lihatPass(id, btn) {
-let i = el(id);
-i.type = i.type === 'password' ? 'text' : 'password';
-btn.textContent = i.type === 'text' ? '👁️' : '🙈';
+function ambilJabatan(id) {
+return el(id).value === 'Lainnya' ? el(id + 'Lain').value.trim() : el(id).value;
 }
 function tampilLogin() {
-sosial = null;
 el('loginForm').style.display = 'block';
 el('daftarForm').style.display = 'none';
 el('tamuForm').style.display = 'none';
@@ -642,61 +598,378 @@ el('loginForm').style.display = 'none';
 el('tamuForm').style.display = 'none';
 el('daftarForm').style.display = 'block';
 el('judulLogin').textContent = sosial ? '📝 Lengkapi Daftar' : '📝 Buat Akun';
-if (sosial && !el('daftarPass').value) el('daftarPass').value = Math.random().toString(36).slice(2, 6) + Math.floor(1000 + Math.random() * 9000);
+if (sosial && !el('daftarPass').value) {
+el('daftarPass').value = Math.random().toString(36).slice(2, 6) + Math.floor(1000 + Math.random() * 9000);
 }
-async function catat() {
-if (diblokir) return;
-let d = getDiri();
-let data = {id: deviceId, nama: navigator.userAgent.includes('Android') ? 'Android' : 'Perangkat', tamu: tamu, terakhir: Date.now()};
-if (d) {
-data.namaDiri = d.nama;
-data.instansi = d.instansi;
-data.jabatan = d.jabatan;
-data.kode = localStorage.getItem('kode') || '';
 }
-await db.collection('perangkat').doc(deviceId).set(data, {merge: true});
+el('tamuBtn').onclick = function() {
+el('loginForm').style.display = 'none';
+el('daftarForm').style.display = 'none';
+el('tamuForm').style.display = 'block';
+el('judulLogin').textContent = '👋 Masuk Tamu';
+};
+async function kodeAktif(data) {
+if (!data || !data.kode) return false;
+if (data.kode === KODE_ADMIN) return true;
+let doc = await db.collection('kode').doc(data.kode).get();
+return doc.exists && doc.data().aktif !== false;
 }
-function tampilDiri() {
-let d = getDiri() || {};
-let h = '';
-h += '<div class="baris"><div class="judul">👤 Nama <a class="link" onclick="editSatu(\'nama\')">✏️</a></div><div class="nilai">' + esc(d.nama || '-') + '</div></div>';
-h += '<div class="baris"><div class="judul">🏢 Instansi <a class="link" onclick="editSatu(\'instansi\')">✏️</a></div><div class="nilai">' + esc(d.instansi || '-') + '</div></div>';
-h += '<div class="baris"><div class="judul">💼 Jabatan <a class="link" onclick="editSatu(\'jabatan\')">✏️</a></div><div class="nilai">' + esc(d.jabatan || '-') + '</div></div>';
-h += '<div class="baris"><div class="judul">🔑 Kode</div><div class="nilai">' + esc(localStorage.getItem('kode') || '-') + '</div></div>';
-el('profil').innerHTML = h;
-el('fotoProfil').src = localStorage.getItem('foto') || FOTO_KOSONG;
+async function cekKode(kode) {
+if (kode === KODE_ADMIN) return {nama: 'Admin', aktif: true};
+let doc = await db.collection('kode').doc(kode).get();
+if (!doc.exists || doc.data().aktif === false) return null;
+return doc.data();
 }
-async function editSatu(field) {
-let d = getDiri() || {};
-let nilai = '';
-if (field === 'jabatan') {
-let daftarJ = JABATAN.concat(['Lainnya']);
-let teks = 'Pilih nomor jabatan:\n';
-daftarJ.forEach(function(j, i) { teks += (i + 1) + '. ' + j + '\n'; });
-let pilih = prompt(teks);
-if (!pilih) return;
-nilai = daftarJ[Number(pilih) - 1] || '';
-if (nilai === 'Lainnya') nilai = prompt('Tulis jabatan:') || '';
+async function masukSosial(nama) {
+el('sosialError').textContent = '';
+let provider = nama === 'google' ? new firebase.auth.GoogleAuthProvider() : nama === 'facebook' ? new firebase.auth.FacebookAuthProvider() : new firebase.auth.GithubAuthProvider();
+try {
+let hasil = await auth.signInWithPopup(provider);
+await prosesSosial(hasil.user, nama);
+} catch (err) {
+if (err.code === 'auth/popup-blocked' || err.code === 'auth/cancelled-popup-request' || err.code === 'auth/operation-not-supported-in-this-environment') {
+localStorage.setItem('sosialCara', nama);
+await auth.signInWithRedirect(provider);
+return;
+}
+el('sosialError').textContent = err.code === 'auth/operation-not-allowed' ? nama + ' can diaktipkeun di Firebase.' : err.code === 'auth/popup-closed-by-user' ? '' : err.message;
+}
+}
+async function prosesSosial(user, nama) {
+let email = (user.email || '').toLowerCase();
+if (!email) {
+el('sosialError').textContent = 'Teu aya email.';
+return;
+}
+let doc = await db.collection('akun').doc(email).get();
+if (doc.exists) {
+if (!await kodeAktif(doc.data())) {
+el('sosialError').textContent = 'Kode nonaktif.';
+return;
+}
+await masukAkun(doc.data().role || 'biasa', doc.data());
+return;
+}
+sosial = {email: email, cara: nama};
+el('daftarNama').value = user.displayName || '';
+el('daftarEmail').value = email;
+el('daftarPass').value = '';
+tampilDaftar();
+}
+auth.getRedirectResult().then(async function(hasil) {
+if (hasil && hasil.user) {
+await prosesSosial(hasil.user, localStorage.getItem('sosialCara') || 'google');
+}
+}).catch(function(err) {
+el('sosialError').textContent = err.message;
+});
+el('loginForm').onsubmit = async function(e) {
+e.preventDefault();
+el('loginError').textContent = '';
+try {
+let email = el('loginEmail').value.trim().toLowerCase();
+await auth.signInWithEmailAndPassword(email, el('loginPass').value);
+let doc = await db.collection('akun').doc(email).get();
+if (!doc.exists) throw new Error('Akun teu kapanggih.');
+if (!await kodeAktif(doc.data())) throw new Error('Kode nonaktif.');
+await masukAkun(doc.data().role || 'biasa', doc.data());
+} catch (err) {
+el('loginError').textContent = err.message;
+}
+};
+el('daftarForm').onsubmit = async function(e) {
+e.preventDefault();
+el('daftarError').textContent = '';
+try {
+let kode = el('daftarKode').value.trim().toUpperCase();
+let infoKode = await cekKode(kode);
+if (!infoKode) throw new Error('Kode salah atawa nonaktif.');
+let email = el('daftarEmail').value.trim().toLowerCase();
+if (!sosial) {
+await auth.createUserWithEmailAndPassword(email, el('daftarPass').value);
+}
+let data = {
+nama: el('daftarNama').value.trim(),
+instansi: el('daftarInstansi').value.trim(),
+jabatan: ambilJabatan('daftarJabatan'),
+kode: kode,
+email: email,
+role: kode === KODE_ADMIN ? 'admin' : 'biasa',
+cara: sosial ? sosial.cara : 'email',
+foto: ''
+};
+await db.collection('akun').doc(email).set(data);
+sosial = null;
+await masukAkun(data.role, data);
+} catch (err) {
+el('daftarError').textContent = err.message;
+}
+};
+el('tamuForm').onsubmit = async function(e) {
+e.preventDefault();
+el('tamuError').textContent = '';
+try {
+let kode = el('tamuKode').value.trim().toUpperCase();
+let infoKode = await cekKode(kode);
+if (!infoKode) throw new Error('Kode salah atawa nonaktif.');
+let data = {
+nama: el('tamuNama').value.trim(),
+instansi: el('tamuInstansi').value.trim(),
+jabatan: 'Tamu',
+kode: kode,
+email: '',
+role: 'tamu',
+cara: 'tamu',
+foto: ''
+};
+await masukAkun('tamu', data);
+} catch (err) {
+el('tamuError').textContent = err.message;
+}
+};
+async function masukAkun(r, data) {
+role = r;
+akun = data;
+el('loginOverlay').style.display = 'none';
+el('roleLabel').style.display = role === 'admin' ? 'block' : 'none';
+el('keluarTamu').style.display = role === 'tamu' ? 'block' : 'none';
+el('kartuKode').style.display = role === 'admin' ? 'block' : 'none';
+el('kartuPerangkat').style.display = role === 'admin' ? 'block' : 'none';
+el('kartuTertaut').style.display = role === 'admin' ? 'none' : 'block';
+el('wrapInstansiBeranda').style.display = role === 'admin' ? 'block' : 'none';
+el('wrapFilter').style.display = role === 'admin' ? 'block' : 'none';
+el('wrapKodeInput').style.display = role === 'admin' ? 'block' : 'none';
+await catatPerangkat(true);
+dengarData();
+renderProfil();
+}
+async function catatPerangkat(online) {
+if (!akun) return;
+await db.collection('perangkat').doc(deviceId).set({
+nama: akun.nama || '',
+email: akun.email || '',
+instansi: akun.instansi || '',
+jabatan: akun.jabatan || '',
+kode: akun.kode || '',
+role: role,
+cara: akun.cara || '',
+online: online,
+terakhir: Date.now(),
+perangkat: navigator.userAgent
+}, {merge: true});
+}
+setInterval(function() {
+if (akun) catatPerangkat(true);
+}, 30000);
+window.addEventListener('beforeunload', function() {
+if (akun) catatPerangkat(false);
+});
+function dengarData() {
+db.collection('surat').onSnapshot(function(snap) {
+semuaSurat = snap.docs.map(function(d) {
+let x = d.data();
+x.id = d.id;
+return x;
+});
+renderSemua();
+});
+db.collection('kode').onSnapshot(function(snap) {
+semuaKode = snap.docs.map(function(d) {
+let x = d.data();
+x.kode = d.id;
+return x;
+});
+renderKode();
+});
+db.collection('perangkat').onSnapshot(function(snap) {
+semuaPerangkat = snap.docs.map(function(d) {
+let x = d.data();
+x.id = d.id;
+return x;
+});
+let saya = semuaPerangkat.find(function(x) {
+return x.id === deviceId;
+});
+if (saya && saya.diblokir) {
+el('blokir').style.display = 'flex';
+}
+if (saya && saya.paksaKeluar) {
+db.collection('perangkat').doc(deviceId).set({paksaKeluar: false, online: false}, {merge: true});
+location.reload();
+}
+renderPerangkat();
+renderSemua();
+});
+}
+function suratKatempo() {
+let kodePilih = role === 'admin' ? el('instansiBeranda').value : akun.kode;
+return semuaSurat.filter(function(x) {
+return !kodePilih || x.kode === kodePilih;
+});
+}
+function renderSemua() {
+if (!akun) return;
+let daftar = suratKatempo();
+let bulanIeu = new Date().toISOString().slice(0, 7);
+el('total').textContent = daftar.length;
+el('monthTotal').textContent = daftar.filter(function(x) {
+return String(x.date || '').slice(0, 7) === bulanIeu;
+}).length;
+let perangkatKatempo = semuaPerangkat.filter(function(x) {
+return role === 'admin' || x.kode === akun.kode;
+});
+el('onlineTotal').textContent = perangkatKatempo.filter(function(x) {
+return x.online && Date.now() - (x.terakhir || 0) < 90000 && !x.diblokir;
+}).length;
+el('visitorTotal').textContent = perangkatKatempo.length;
+let perBulan = {};
+daftar.forEach(function(x) {
+let b = String(x.date || '').slice(0, 7);
+if (b) perBulan[b] = (perBulan[b] || 0) + 1;
+});
+let bulanUrut = Object.keys(perBulan).sort().slice(-6);
+let max = Math.max(1, ...bulanUrut.map(function(b) { return perBulan[b]; }));
+el('grafik').innerHTML = bulanUrut.map(function(b) {
+return '<div class="kolom"><div class="batang" style="height:' + (perBulan[b] / max * 140) + 'px"></div>' + b.slice(5) + '<br>' + perBulan[b] + '</div>';
+}).join('') || '<div class="muted">Can aya data</div>';
+let terbaru = daftar.slice().sort(function(a, b) {
+return String(b.date).localeCompare(String(a.date));
+}).slice(0, 5);
+el('recent').innerHTML = terbaru.map(function(x) {
+return '<div class="recent"><b>' + esc(x.number) + '</b> - ' + esc(x.subject) + '<div class="muted">' + esc(x.date) + ' • ' + esc(x.recipient) + '</div></div>';
+}).join('') || '<div class="muted">Can aya surat</div>';
+renderTabel();
+}
+function renderTabel() {
+let cari = el('search').value.toLowerCase();
+let kodeFilter = role === 'admin' ? el('filterKode').value : akun.kode;
+let daftar = semuaSurat.filter(function(x) {
+return x.jenis === daftarJenis;
+}).filter(function(x) {
+return !kodeFilter || x.kode === kodeFilter;
+}).filter(function(x) {
+return JSON.stringify(x).toLowerCase().includes(cari);
+}).sort(function(a, b) {
+return String(b.date).localeCompare(String(a.date));
+});
+el('tbody').innerHTML = daftar.map(function(x, i) {
+let foto = x.photo ? '<a href="' + x.photo + '" target="_blank"><img class="thumb" src="' + x.photo + '"></a>' : '-';
+return '<tr><td>' + (i + 1) + '</td><td>' + esc(x.number) + '</td><td>' + esc(x.date) + '</td><td>' + esc(x.recipient) + '</td><td>' + esc(x.subject) + '</td><td>' + esc(x.kode) + '</td><td>' + foto + '</td><td><button class="btn alt" onclick="editSurat(\'' + x.id + '\')">Edit</button> <button class="btn red" onclick="hapusSurat(\'' + x.id + '\')">Hapus</button></td></tr>';
+}).join('');
+}
+function setJenis(j) {
+jenis = j;
+el('pilihKeluar').classList.toggle('aktif', j === 'keluar');
+el('pilihMasuk').classList.toggle('aktif', j === 'masuk');
+el('labelOrang').textContent = j === 'keluar' ? 'Tujuan *' : 'Pengirim *';
+el('wrapSigner').style.display = j === 'keluar' ? 'block' : 'none';
+}
+function setDaftar(j) {
+daftarJenis = j;
+el('daftarKeluar').classList.toggle('aktif', j === 'keluar');
+el('daftarMasuk').classList.toggle('aktif', j === 'masuk');
+el('thOrang').textContent = j === 'keluar' ? 'Tujuan' : 'Pengirim';
+renderTabel();
+}
+el('photo').onchange = function() {
+let file = this.files[0];
+if (!file) return;
+if (file.size > 700000) {
+alert('File leuwih ti 700KB');
+this.value = '';
+return;
+}
+let reader = new FileReader();
+reader.onload = function() {
+fotoData = reader.result;
+el('preview').src = fotoData;
+el('preview').style.display = 'block';
+};
+reader.readAsDataURL(file);
+};
+el('suratForm').onsubmit = async function(e) {
+e.preventDefault();
+let data = {
+jenis: jenis,
+number: el('number').value.trim(),
+date: el('date').value,
+recipient: el('recipient').value.trim(),
+subject: el('subject').value.trim(),
+summary: el('summary').value.trim(),
+signer: el('signer').value.trim(),
+photo: fotoData,
+kode: role === 'admin' ? el('kodeInput').value : akun.kode,
+ku: akun.nama,
+email: akun.email || ''
+};
+if (editId) {
+await db.collection('surat').doc(editId).set(data, {merge: true});
 } else {
-nilai = prompt('Ganti ' + field + ':', d[field] || '') || '';
+await db.collection('surat').add(data);
 }
-if (!nilai.trim()) return;
-d[field] = nilai.trim();
-localStorage.setItem('diri', JSON.stringify(d));
-tampilDiri();
-await catat();
-let email = localStorage.getItem('email');
-if (email) {
-let ubah = {};
-ubah[field] = d[field];
-await db.collection('akun').doc(email).set(ubah, {merge: true});
+batalEdit();
+alert('Surat kasimpen');
+};
+function editSurat(id) {
+let x = semuaSurat.find(function(s) { return s.id === id; });
+if (!x) return;
+editId = id;
+setJenis(x.jenis);
+el('number').value = x.number || '';
+el('date').value = x.date || '';
+el('recipient').value = x.recipient || '';
+el('subject').value = x.subject || '';
+el('summary').value = x.summary || '';
+el('signer').value = x.signer || '';
+fotoData = x.photo || '';
+el('cancelBtn').hidden = false;
+pindahPage('input');
 }
+async function hapusSurat(id) {
+if (confirm('Hapus surat ieu?')) {
+await db.collection('surat').doc(id).delete();
+}
+}
+function batalEdit() {
+editId = null;
+fotoData = '';
+el('suratForm').reset();
+el('preview').style.display = 'none';
+el('cancelBtn').hidden = true;
+setJenis(jenis);
+}
+el('cancelBtn').onclick = batalEdit;
+function cetakBulan() {
+let b = el('bulan').value;
+if (!b) return alert('Pilih bulan heula');
+let daftar = suratKatempo().filter(function(x) {
+return String(x.date || '').slice(0, 7) === b;
+});
+let w = window.open('', '_blank');
+w.document.write('<h2>Arsip Surat ' + b + '</h2>');
+daftar.forEach(function(x) {
+w.document.write('<p>' + esc(x.date) + ' | ' + esc(x.number) + ' | ' + esc(x.recipient) + ' | ' + esc(x.subject) + '</p>');
+});
+w.document.close();
+w.print();
+}
+function renderProfil() {
+el('fotoProfil').src = akun.foto || FOTO_KOSONG;
+el('profil').innerHTML =
+barisProfil('Nama', akun.nama) +
+barisProfil('Instansi', akun.instansi) +
+barisProfil('Jabatan', akun.jabatan) +
+barisProfil('Email', akun.email || '-') +
+barisProfil('Kode', akun.kode) +
+barisProfil('Role', role) +
+'<button class="btn" style="width:100%;margin-top:12px" onclick="bukaDiri()">✏️ Edit Data Diri</button>';
+}
+function barisProfil(judul, nilai) {
+return '<div class="baris"><div class="judul">' + judul + '</div><div class="nilai">' + esc(nilai || '-') + '</div></div>';
 }
 function bukaDiri() {
-let d = getDiri() || {};
-el('diriNama').value = d.nama || '';
-el('diriInstansi').value = d.instansi || '';
-setJabatan('diri', d.jabatan || '');
+el('diriNama').value = akun.nama || '';
+el('diriInstansi').value = akun.instansi || '';
 el('diriOverlay').style.display = 'flex';
 }
 function tutupDiri() {
@@ -704,534 +977,161 @@ el('diriOverlay').style.display = 'none';
 }
 el('diriForm').onsubmit = async function(e) {
 e.preventDefault();
-localStorage.setItem('diri', JSON.stringify({nama: el('diriNama').value.trim(), instansi: el('diriInstansi').value.trim(), jabatan: ambilJabatan('diri')}));
-tampilDiri();
+akun.nama = el('diriNama').value.trim();
+akun.instansi = el('diriInstansi').value.trim();
+akun.jabatan = ambilJabatan('diriJabatan');
+if (akun.email) {
+await db.collection('akun').doc(akun.email).set(akun, {merge: true});
+}
+await catatPerangkat(true);
+renderProfil();
 tutupDiri();
-await catat();
 };
-el('fotoInput').onchange = function(e) {
-let file = e.target.files[0];
+el('fotoInput').onchange = function() {
+let file = this.files[0];
 if (!file) return;
-let img = new Image();
-img.onload = async function() {
-let c = document.createElement('canvas');
-c.width = 400;
-c.height = 400;
-let s = Math.min(img.width, img.height);
-c.getContext('2d').drawImage(img, (img.width - s) / 2, (img.height - s) / 2, s, s, 0, 0, 400, 400);
-let hasil = c.toDataURL('image/jpeg', .85);
-localStorage.setItem('foto', hasil);
-tampilDiri();
-await db.collection('perangkat').doc(deviceId).set({fotoProfil: hasil}, {merge: true});
+let reader = new FileReader();
+reader.onload = async function() {
+akun.foto = reader.result;
+el('fotoProfil').src = akun.foto;
+if (akun.email) {
+await db.collection('akun').doc(akun.email).set({foto: akun.foto}, {merge: true});
+}
 };
-img.src = URL.createObjectURL(file);
+reader.readAsDataURL(file);
 };
-function aturRole() {
-let admin = isAdmin();
-el('roleLabel').style.display = admin ? 'block' : 'none';
-el('wrapInstansiBeranda').style.display = admin ? 'block' : 'none';
-el('kartuTertaut').style.display = !admin && !tamu ? 'block' : 'none';
-el('kartuKode').style.display = admin ? 'block' : 'none';
-el('kartuPerangkat').style.display = admin ? 'block' : 'none';
-el('wrapFilter').style.display = admin ? 'block' : 'none';
-el('wrapKodeInput').style.display = admin ? 'block' : 'none';
-aturJudul();
-isiKodePilihan();
-hitungPengguna();
-renderTertaut();
-}
-function checkLogin() {
-el('loginOverlay').style.display = sessionStorage.getItem('login') === '1' ? 'none' : 'flex';
-if (sessionStorage.getItem('login') === '1') {
-aturRole();
-if (!getDiri() && !tamu) bukaDiri();
-}
-}
-async function masukAkun(r, akun) {
-tamu = false;
-sessionStorage.setItem('login', '1');
-sessionStorage.setItem('role', r);
-sessionStorage.removeItem('tamu');
-if (akun) {
-localStorage.setItem('diri', JSON.stringify({nama: akun.nama, instansi: akun.instansi, jabatan: akun.jabatan}));
-localStorage.setItem('kode', akun.kode || '');
-localStorage.setItem('email', akun.email || '');
-tampilDiri();
-}
-checkLogin();
-render();
-await catat();
-}
-async function kodeAktif(akun) {
-if (akun.role === 'admin') return true;
-let doc = await db.collection('kode').doc(akun.kode).get();
-return doc.exists && doc.data().aktif;
-}
-async function masukSosial(nama) {
-el('sosialError').textContent = '';
-let provider = nama === 'google' ? new firebase.auth.GoogleAuthProvider() : nama === 'facebook' ? new firebase.auth.FacebookAuthProvider() : new firebase.auth.GithubAuthProvider();
-try {
-let hasil = await auth.signInWithPopup(provider);
-let email = (hasil.user.email || '').toLowerCase();
-if (!email) { el('sosialError').textContent = 'Teu aya email.'; return; }
-let doc = await db.collection('akun').doc(email).get();
-if (doc.exists) {
-if (!await kodeAktif(doc.data())) { el('sosialError').textContent = 'Kode nonaktif.'; return; }
-await masukAkun(doc.data().role || 'biasa', doc.data());
-return;
-}
-sosial = {email: email, cara: nama};
-el('daftarNama').value = hasil.user.displayName || '';
-el('daftarEmail').value = email;
-el('daftarPass').value = '';
-tampilDaftar();
-} catch (err) {
-el('sosialError').textContent = err.code === 'auth/operation-not-allowed' ? nama + ' can diaktipkeun di Firebase.' : err.code === 'auth/popup-closed-by-user' ? '' : err.message;
-}
-}
-el('daftarForm').onsubmit = async function(e) {
-e.preventDefault();
-let kode = el('daftarKode').value.trim().toUpperCase();
-let email = el('daftarEmail').value.trim().toLowerCase();
-let pass = el('daftarPass').value;
-el('daftarError').textContent = '';
-if (pass.length < 6) { el('daftarError').textContent = 'Password minimal 6 karakter.'; return; }
-try {
-let admin = kode === KODE_ADMIN;
-let ruangan = 'Admin';
-if (!admin) {
-let doc = await db.collection('kode').doc(kode).get();
-if (!doc.exists) { el('daftarError').textContent = 'Kode salah.'; return; }
-if (!doc.data().aktif) { el('daftarError').textContent = 'Kode nonaktif.'; return; }
-ruangan = doc.data().namaRuangan || '';
-}
-if ((await db.collection('akun').doc(email).get()).exists) { el('daftarError').textContent = 'Email geus kadaptar.'; return; }
-if (!sosial) await auth.createUserWithEmailAndPassword(email, pass);
-if (sosial) {
-try { await auth.currentUser.linkWithCredential(firebase.auth.EmailAuthProvider.credential(email, pass)); } catch (err) {}
-}
-let akun = {email: email, nama: el('daftarNama').value.trim(), instansi: el('daftarInstansi').value.trim(), jabatan: ambilJabatan('daftar'), kode: kode, namaRuangan: ruangan, role: admin ? 'admin' : 'biasa', cara: sosial ? sosial.cara : 'email'};
-await db.collection('akun').doc(email).set(akun);
-sosial = null;
-await masukAkun(akun.role, akun);
-} catch (err) { el('daftarError').textContent = err.message; }
-};
-el('loginForm').onsubmit = async function(e) {
-e.preventDefault();
-let email = el('loginEmail').value.trim().toLowerCase();
-el('loginError').textContent = '';
-try {
-await auth.signInWithEmailAndPassword(email, el('loginPass').value);
-let doc = await db.collection('akun').doc(email).get();
-if (!doc.exists) { el('loginError').textContent = 'Pencet Daftar heula.'; return; }
-if (!await kodeAktif(doc.data())) { el('loginError').textContent = 'Kode nonaktif.'; return; }
-await masukAkun(doc.data().role || 'biasa', doc.data());
-} catch (err) { el('loginError').textContent = 'Email atau password salah.'; }
-};
-el('tamuBtn').onclick = function() {
-el('loginForm').style.display = 'none';
-el('daftarForm').style.display = 'none';
-el('tamuForm').style.display = 'block';
-el('judulLogin').textContent = '👋 Masuk Tamu';
-};
-el('tamuForm').onsubmit = async function(e) {
-e.preventDefault();
-let kode = el('tamuKode').value.trim().toUpperCase();
-el('tamuError').textContent = '';
-let doc = await db.collection('kode').doc(kode).get();
-if (!doc.exists) { el('tamuError').textContent = 'Kode salah.'; return; }
-if (!doc.data().aktif) { el('tamuError').textContent = 'Kode nonaktif.'; return; }
-localStorage.setItem('diri', JSON.stringify({nama: el('tamuNama').value.trim(), instansi: el('tamuInstansi').value.trim(), jabatan: 'Tamu'}));
-localStorage.setItem('kode', kode);
-tamu = true;
-sessionStorage.setItem('tamu', '1');
-aturTamu();
-await catat();
-};
-function aturTamu() {
-if (!tamu) return;
-el('loginOverlay').style.display = 'none';
-el('keluarTamu').style.display = 'block';
-document.querySelectorAll('.nav button').forEach(function(b) {
-if (b.dataset.page && b.dataset.page !== 'list') b.style.display = 'none';
-});
-aturRole();
-showPage('list');
-render();
-}
-el('keluarTamu').onclick = function() {
-sessionStorage.removeItem('tamu');
-location.reload();
-};
-el('logoutBtn').onclick = async function() {
-if (!confirm('Logout?')) return;
-sessionStorage.removeItem('login');
-sessionStorage.removeItem('role');
-await auth.signOut();
-location.reload();
-};
-function tanggalAyeuna() {
-let d = new Date();
-return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
-}
-el('date').value = tanggalAyeuna();
-el('bulan').value = tanggalAyeuna().slice(0, 7);
-el('tanggalAyeuna').textContent = new Date().toLocaleDateString('id-ID', {day: 'numeric', month: 'long', year: 'numeric'});
-function showPage(n) {
-if (tamu) n = 'list';
-document.querySelectorAll('.page').forEach(function(x) { x.classList.remove('active'); });
-el(n + 'Page').classList.add('active');
-document.querySelectorAll('.nav button').forEach(function(x) { x.classList.toggle('active', x.dataset.page === n); });
-el('pageTitle').textContent = {home: 'Beranda', input: 'Input Surat', list: 'Daftar Surat', admin: 'Profil'}[n];
-if (n === 'admin') { aturRole(); tampilDiri(); renderPerangkat(); renderKode(); renderTertaut(); }
-if (n === 'list') renderTabel();
-if (n === 'home') render();
-}
-document.querySelectorAll('.nav button').forEach(function(b) {
-if (b.dataset.page) b.onclick = function() { showPage(b.dataset.page); };
-});
-function setJenis(j) {
-jenis = j;
-el('pilihKeluar').classList.toggle('aktif', j === 'keluar');
-el('pilihMasuk').classList.toggle('aktif', j === 'masuk');
-el('labelTanggal').textContent = j === 'masuk' ? 'Tanggal diterima *' : 'Tanggal surat *';
-el('labelOrang').textContent = j === 'masuk' ? 'Pengirim *' : 'Tujuan *';
-el('wrapSigner').style.display = j === 'masuk' ? 'none' : 'block';
-}
-function setDaftar(j) {
-daftar = j;
-el('daftarKeluar').classList.toggle('aktif', j === 'keluar');
-el('daftarMasuk').classList.toggle('aktif', j === 'masuk');
-el('thOrang').textContent = j === 'masuk' ? 'Pengirim' : 'Tujuan';
-renderTabel();
-}
-function tampil(data) {
-if (tamu || role() === 'biasa') {
-let kode = localStorage.getItem('kode') || '';
-return data.filter(function(x) { return x.kode === kode; });
-}
-let f = el('filterKode').value;
-return f ? data.filter(function(x) { return x.kode === f; }) : data;
-}
-function tampilBeranda(data) {
-let kode = kodeLingkup();
-return kode ? data.filter(function(x) { return x.kode === kode; }) : data;
-}
-function gantiInstansiBeranda() {
-instansiBeranda = el('instansiBeranda').value;
-render();
-hitungPengguna();
-}
-el('filterKode').onchange = function() { render(); };
-el('search').oninput = function() { renderTabel(); };
-el('photo').onchange = function(e) {
-let f = e.target.files[0];
-if (!f) return;
-if (f.size > 700 * 1024) { alert('Maksimal 700KB'); return; }
-if (f.type === 'application/pdf') { tempPhoto = ''; tempName = f.name; el('fileInfo').textContent = f.name; return; }
-let r = new FileReader();
-r.onload = function(ev) {
-tempPhoto = ev.target.result;
-tempName = f.name;
-el('preview').src = tempPhoto;
-el('preview').style.display = 'block';
-};
-r.readAsDataURL(f);
-};
-function resetForm() {
-el('suratForm').reset();
-el('date').value = tanggalAyeuna();
-editId = null;
-tempPhoto = '';
-tempName = '';
-el('preview').style.display = 'none';
-el('saveBtn').textContent = 'Simpan Surat';
-el('cancelBtn').hidden = true;
-setJenis(jenis);
-}
-el('cancelBtn').onclick = resetForm;
-el('suratForm').onsubmit = async function(e) {
-e.preventDefault();
-let kode = isAdmin() ? el('kodeInput').value || localStorage.getItem('kode') || '' : localStorage.getItem('kode') || '';
-if (!kode) { alert('Pilih kode heula.'); return; }
-let d = {id: editId || String(Date.now()), number: el('number').value.trim(), date: el('date').value, subject: el('subject').value.trim(), summary: el('summary').value.trim(), photo: tempPhoto, photoName: tempName, kode: kode};
-try {
-if (jenis === 'masuk') {
-d.sender = el('recipient').value.trim();
-await db.collection('suratMasuk').doc(d.id).set(d);
-} else {
-d.recipient = el('recipient').value.trim();
-d.signer = el('signer').value.trim();
-await db.collection('suratKeluar').doc(d.id).set(d);
-}
-let j = jenis;
-resetForm();
-showPage('list');
-setDaftar(j);
-} catch (err) { alert(err.message); }
-};
-function editSurat(id) {
-let x = (daftar === 'masuk' ? masuk : letters).find(function(y) { return y.id === id; });
-if (!x) return;
-editId = x.id;
-setJenis(daftar);
-el('number').value = x.number || '';
-el('date').value = x.date || '';
-el('recipient').value = x.sender || x.recipient || '';
-el('subject').value = x.subject || '';
-el('summary').value = x.summary || '';
-el('signer').value = x.signer || '';
-tempPhoto = x.photo || '';
-tempName = x.photoName || '';
-el('preview').src = tempPhoto;
-el('preview').style.display = tempPhoto ? 'block' : 'none';
-el('saveBtn').textContent = 'Simpan Perubahan';
-el('cancelBtn').hidden = false;
-showPage('input');
-}
-async function hapusSurat(id) {
-if (confirm('Hapus surat ieu?')) await db.collection(daftar === 'masuk' ? 'suratMasuk' : 'suratKeluar').doc(id).delete();
-}
-function cetakFoto(id) {
-let x = (daftar === 'masuk' ? masuk : letters).find(function(y) { return y.id === id; });
-let w = window.open('', '_blank');
-w.document.write('<html><body style="margin:0">' + (x.photo ? '<img src="' + x.photo + '" style="width:100%">' : '') + '<script>window.onload=function(){window.print()}<\/script></body></html>');
-w.document.close();
-}
-function renderTabel() {
-let q = el('search').value.toLowerCase();
-let data = tampil(daftar === 'masuk' ? masuk : letters).filter(function(x) {
-return (x.number + ' ' + x.subject + ' ' + (x.sender || x.recipient || '')).toLowerCase().includes(q);
-});
-data.sort(function(a, b) { return String(b.date).localeCompare(String(a.date)); });
-let h = '';
-data.forEach(function(x, i) {
-h += '<tr><td>' + (i + 1) + '</td><td>' + esc(x.number) + '</td><td>' + esc(x.date) + '</td><td>' + esc(x.sender || x.recipient) + '</td><td>' + esc(x.subject) + '</td><td>' + esc(x.kode || '-') + '</td>';
-h += x.photo ? '<td><img class="thumb" src="' + x.photo + '"></td>' : '<td>' + esc(x.photoName || '-') + '</td>';
-h += '<td><button class="btn" onclick="cetakFoto(\'' + x.id + '\')">Cetak</button> ';
-if (!tamu) h += '<button class="btn alt" onclick="editSurat(\'' + x.id + '\')">Edit</button> <button class="btn red" onclick="hapusSurat(\'' + x.id + '\')">Hapus</button>';
-h += '</td></tr>';
-});
-el('tbody').innerHTML = h;
-}
-function cetakBulan() {
-let ym = el('bulan').value;
-let data = tampil(daftar === 'masuk' ? masuk : letters).filter(function(x) { return String(x.date).startsWith(ym); });
-if (!data.length) { alert('Teu aya data.'); return; }
-let h = '<html><body><h3>Surat ' + daftar + ' ' + ym + '</h3><table border="1" cellspacing="0" cellpadding="6">';
-data.forEach(function(x, i) {
-h += '<tr><td>' + (i + 1) + '</td><td>' + esc(x.number) + '</td><td>' + esc(x.date) + '</td><td>' + esc(x.sender || x.recipient) + '</td><td>' + esc(x.subject) + '</td></tr>';
-});
-h += '</table><script>window.onload=function(){window.print()}<\/script></body></html>';
-let w = window.open('', '_blank');
-w.document.write(h);
-w.document.close();
-}
-function render() {
-let semua = tampilBeranda(letters).concat(tampilBeranda(masuk));
-let ym = tanggalAyeuna().slice(0, 7);
-el('total').textContent = semua.length;
-el('monthTotal').textContent = semua.filter(function(x) { return String(x.date).startsWith(ym); }).length;
-let counts = [0,0,0,0,0,0,0,0,0,0,0,0];
-semua.forEach(function(x) {
-let d = new Date(x.date);
-if (d.getFullYear() === new Date().getFullYear()) counts[d.getMonth()]++;
-});
-let max = Math.max.apply(null, counts.concat([1]));
-let labs = ['Jan','Feb','Mar','Apr','Mei','Jun','Jul','Agu','Sep','Okt','Nov','Des'];
-let h = '';
-counts.forEach(function(v, i) {
-h += '<div class="kolom"><div>' + (v || '') + '</div><div class="batang" style="height:' + Math.round(v / max * 130) + 'px"></div><div>' + labs[i] + '</div></div>';
-});
-el('grafik').innerHTML = h;
-let recent = semua.slice().sort(function(a, b) { return String(b.date).localeCompare(String(a.date)); });
-h = '';
-recent.slice(0, 20).forEach(function(x) {
-h += '<div class="recent"><b>' + esc(x.number) + '</b><div class="muted">' + esc(x.subject) + ' · ' + esc(x.date) + '</div></div>';
-});
-el('recent').innerHTML = h || 'Belum ada surat.';
-hitungPengguna();
-renderTabel();
-}
-function namaRuangan(kode) {
-let x = kodeData.find(function(y) { return y.kode === kode; });
-return x ? x.namaRuangan || kode : kode || '-';
-}
-function isiKodePilihan() {
-let pilihan = [];
-kodeData.concat(akunData).forEach(function(x) {
-if (x.kode && !pilihan.includes(x.kode)) pilihan.push(x.kode);
-});
-pilihan.sort();
-let opsi = pilihan.map(function(k) {
-return '<option value="' + esc(k) + '">' + esc(k) + ' · ' + esc(namaRuangan(k)) + '</option>';
-}).join('');
-let dipilih = el('filterKode').value;
-el('filterKode').innerHTML = '<option value="">Semua kode</option>' + opsi;
-el('filterKode').value = dipilih;
-let dipilihBeranda = el('instansiBeranda').value;
-el('instansiBeranda').innerHTML = '<option value="">Semua Instansi</option>' + opsi;
-el('instansiBeranda').value = dipilihBeranda;
-el('kodeInput').innerHTML = opsi;
-if (localStorage.getItem('kode')) el('kodeInput').value = localStorage.getItem('kode');
-}
 async function buatKode() {
 let nama = el('kodeNama').value.trim();
 let kode = el('kodeIsi').value.trim().toUpperCase();
-if (!nama || !kode) { alert('Isi heula.'); return; }
-if ((await db.collection('kode').doc(kode).get()).exists) { alert('Kode geus aya.'); return; }
-await db.collection('kode').doc(kode).set({kode: kode, namaRuangan: nama, aktif: true, dibuat: Date.now()});
-alert('Kode kabuat: ' + kode);
+if (!nama || !kode) return alert('Eusian nama jeung kode');
+await db.collection('kode').doc(kode).set({nama: nama, aktif: true});
+el('kodeNama').value = '';
+el('kodeIsi').value = '';
 }
-function lihatKode(kode) {
-el('filterKode').value = kode;
-showPage('list');
-render();
-}
-function bantuInput(kode) {
-el('kodeInput').value = kode;
-showPage('input');
-}
-async function toggleKode(kode, aktif) {
+async function ubahKode(kode, aktif) {
 await db.collection('kode').doc(kode).set({aktif: aktif}, {merge: true});
 }
 async function hapusKode(kode) {
-if (confirm('Hapus kode ' + kode + '?')) await db.collection('kode').doc(kode).delete();
+if (confirm('Hapus kode ' + kode + '?')) {
+await db.collection('kode').doc(kode).delete();
+}
 }
 function renderKode() {
-isiKodePilihan();
-aturJudul();
-let h = '';
-kodeData.forEach(function(x) {
-h += '<div class="recent"><b>' + esc(x.kode) + '</b><div class="muted">' + esc(x.namaRuangan) + '</div><div class="actions">';
-h += '<button class="btn alt" onclick="lihatKode(\'' + x.kode + '\')">Surat</button>';
-h += '<button class="btn" onclick="bantuInput(\'' + x.kode + '\')">Bantu Input</button>';
-h += '<button class="btn alt" onclick="toggleKode(\'' + x.kode + '\',' + !x.aktif + ')">' + (x.aktif ? 'Nonaktifkeun' : 'Aktifkeun') + '</button>';
-h += '<button class="btn red" onclick="hapusKode(\'' + x.kode + '\')">Hapus</button></div></div>';
-});
-el('daftarKode').innerHTML = h || 'Can aya kode.';
+let pilihan = '<option value="">Semua Instansi</option>' + semuaKode.map(function(x) {
+return '<option value="' + esc(x.kode) + '">' + esc(x.nama) + ' (' + esc(x.kode) + ')</option>';
+}).join('');
+let a = el('instansiBeranda').value;
+let b = el('filterKode').value;
+let c = el('instansiPerangkatDropdown').value;
+el('instansiBeranda').innerHTML = pilihan;
+el('filterKode').innerHTML = pilihan;
+el('instansiPerangkatDropdown').innerHTML = pilihan;
+el('instansiBeranda').value = a;
+el('filterKode').value = b;
+el('instansiPerangkatDropdown').value = c;
+el('kodeInput').innerHTML = semuaKode.map(function(x) {
+return '<option value="' + esc(x.kode) + '">' + esc(x.nama) + ' (' + esc(x.kode) + ')</option>';
+}).join('');
+el('daftarKode').innerHTML = semuaKode.map(function(x) {
+return '<div class="baris"><div class="judul">' + esc(x.nama) + '</div><div class="nilai">Kode: ' + esc(x.kode) + ' • ' + (x.aktif === false ? 'Nonaktif' : 'Aktif') + '</div><div class="actions"><button class="btn alt" onclick="ubahKode(\'' + x.kode + '\',' + (x.aktif === false) + ')">' + (x.aktif === false ? 'Aktipkeun' : 'Nonaktipkeun') + '</button><button class="btn red" onclick="hapusKode(\'' + x.kode + '\')">Hapus</button></div></div>';
+}).join('') || '<div class="muted">Can aya kode</div>';
 }
-function hitungPengguna() {
-let kode = kodeLingkup();
-let online = perangkat.filter(function(x) {
-return !x.diblokir && !x.tersembunyi && (!kode || x.kode === kode) && Date.now() - x.terakhir < 60000;
-});
-let total = akunData.filter(function(x) {
-return !kode || x.kode === kode;
-});
-el('onlineTotal').textContent = online.length;
-el('visitorTotal').textContent = total.length;
-el('ringkasTertaut').textContent = '🟢 ' + online.length + ' online · 👥 ' + total.length + ' pengguna';
+function itemPerangkat(x, admin) {
+let online = x.online && Date.now() - (x.terakhir || 0) < 90000;
+let status = x.diblokir ? '⛔ Diblokir' : online ? '🟢 Online' : '⚪ Offline';
+let waktu = x.terakhir ? new Date(x.terakhir).toLocaleString('id-ID') : '-';
+let tombol = '';
+if (admin) {
+tombol = '<div class="actions">' +
+'<button class="btn alt" onclick="aksiPerangkat(\'' + x.id + '\',\'keluar\')">Logout Paksa</button>' +
+(x.diblokir ?
+'<button class="btn" onclick="aksiPerangkat(\'' + x.id + '\',\'buka\')">Buka Blokir</button>' :
+'<button class="btn red" onclick="aksiPerangkat(\'' + x.id + '\',\'blokir\')">Blokir</button>') +
+'</div>';
 }
-function renderTertaut() {
-let kode = localStorage.getItem('kode') || '';
-let h = '';
-akunData.forEach(function(x) {
-if (x.kode !== kode) return;
-h += '<div class="recent"><b>' + esc(x.nama) + '</b>';
-h += '<div class="muted">' + esc(x.instansi) + ' · ' + esc(x.jabatan) + '</div>';
-h += '<div class="muted">' + esc(x.email) + '</div></div>';
-});
-perangkat.forEach(function(x) {
-if (x.kode !== kode || !x.namaDiri) return;
-h += '<div class="recent">' + (Date.now() - x.terakhir < 60000 ? '🟢 Online' : '⚪ Offline') + ' <b>' + esc(x.namaDiri) + '</b>';
-h += '<div class="muted">' + esc(x.instansi) + ' · ' + esc(x.jabatan) + '</div></div>';
-});
-el('daftarTertaut').innerHTML = h || 'Can aya nu tertaut.';
-hitungPengguna();
-}
-function isiDropdownPerangkat() {
-let dipilih = el('instansiPerangkatDropdown').value;
-let opsi = kodeData.map(x => '<option value="' + esc(x.kode) + '">' + esc(x.namaRuangan) + ' (' + esc(x.kode) + ')</option>').join('');
-el('instansiPerangkatDropdown').innerHTML = '<option value="">Semua Instansi</option>' + opsi;
-el('instansiPerangkatDropdown').value = dipilih;
-}
-function gantiInstansiPerangkat() {
-instansiPerangkat = el('instansiPerangkatDropdown').value;
-renderPerangkat();
-}
-function sembunyikanPerangkat() {
-let isi = el('isiPerangkat');
-let btn = el('sembunyiBtn');
-if (isi.style.display == 'none') {
-isi.style.display = 'block';
-btn.textContent = 'Sembunyikan';
-} else {
-isi.style.display = 'none';
-btn.textContent = 'Lihat';
-}
-}
-async function aksiPerangkat(id, aksi) {
-if (!confirm('Yakin?')) return;
-let data = aksi === 'blokir' ? {diblokir: true} : aksi === 'logout' ? {logoutPaksa: true, tersembunyi: true} : {diblokir: false, tersembunyi: false, logoutPaksa: false};
-await db.collection('perangkat').doc(id).set(data, {merge: true});
-}
-function detailPerangkat(x) {
-let h = (Date.now() - x.terakhir < 60000 ? '🟢' : '⚪') + ' <b>' + esc(x.namaDiri || (x.tamu ? 'Tamu' : 'Tanpa nama')) + '</b>';
-h += '<div class="muted">' + esc(x.instansi || '-') + ' · ' + esc(x.jabatan || '-') + '</div>';
-h += '<div class="muted">Kode: ' + esc(x.kode || '-') + '</div>';
-return h;
+return '<div class="baris">' +
+'<div class="judul">' + esc(x.nama || 'Tanpa nama') + ' ' + status + '</div>' +
+'<div class="nilai">' + esc(x.email || '-') + '</div>' +
+'<div class="nilai">' + esc(x.instansi || '-') + ' • ' + esc(x.jabatan || '-') + '</div>' +
+'<div class="nilai">Kode: ' + esc(x.kode || '-') + ' • Role: ' + esc(x.role || '-') + ' • Cara: ' + esc(x.cara || '-') + '</div>' +
+'<div class="nilai">Terakhir: ' + waktu + '</div>' +
+'<div class="nilai" style="word-break:break-all">' + esc(x.perangkat || '') + '</div>' +
+tombol +
+'</div>';
 }
 function renderPerangkat() {
-isiDropdownPerangkat();
-hitung();
-let l = perangkat.filter(x => !instansiPerangkat || x.kode == instansiPerangkat);
-el('deviceList').innerHTML = l.filter(x => !x.blokir).map(itemP).join('') || 'Teu aya.';
-el('blacklist').innerHTML = l.filter(x => x.blokir).map(itemP).join('') || 'Teu aya.';
-let s = perangkat.find(x => x.id == deviceId);
-el('blokir').style.display = s && s.blokir ? 'flex' : 'none';
+if (!akun) return;
+let urut = semuaPerangkat.slice().sort(function(a, b) {
+return (b.terakhir || 0) - (a.terakhir || 0);
+});
+let milikSaya = urut.filter(function(x) {
+return x.kode === akun.kode && !x.diblokir;
+});
+el('ringkasTertaut').textContent = milikSaya.length + ' perangkat tertaut dina kode ' + akun.kode;
+el('daftarTertaut').innerHTML = milikSaya.map(function(x) {
+return itemPerangkat(x, false);
+}).join('') || '<div class="muted">Can aya perangkat</div>';
+if (role !== 'admin') return;
+let pilih = el('instansiPerangkatDropdown').value;
+let daftar = urut.filter(function(x) {
+return !pilih || x.kode === pilih;
+});
+let aktif = daftar.filter(function(x) {
+return !x.diblokir;
+});
+let diblokir = daftar.filter(function(x) {
+return x.diblokir;
+});
+el('deviceList').innerHTML = aktif.map(function(x) {
+return itemPerangkat(x, true);
+}).join('') || '<div class="muted">Can aya perangkat tertaut</div>';
+el('blacklist').innerHTML = diblokir.map(function(x) {
+return itemPerangkat(x, true);
+}).join('') || '<div class="muted">Daftar hitam kosong</div>';
 }
-db.collection('suratKeluar').onSnapshot(function(s) {
-letters = s.docs.map(function(d) { return d.data(); });
-isiKodePilihan();
-render();
-});
-db.collection('suratMasuk').onSnapshot(function(s) {
-masuk = s.docs.map(function(d) { return d.data(); });
-isiKodePilihan();
-render();
-});
-db.collection('perangkat').onSnapshot(function(s) {
-perangkat = s.docs.map(function(d) { return d.data(); });
-renderPerangkat();
-renderTertaut();
-});
-db.collection('kode').onSnapshot(function(s) {
-kodeData = s.docs.map(function(d) { return d.data(); });
-renderKode();
-render();
-});
-db.collection('akun').onSnapshot(function(s) {
-akunData = s.docs.map(function(d) { return d.data(); });
-renderKode();
-renderTertaut();
-});
-db.collection('perangkat').doc(deviceId).onSnapshot(function(doc) {
-let data = doc.data() || {};
-if (data.fotoProfil && !localStorage.getItem('foto')) {
-localStorage.setItem('foto', data.fotoProfil);
-tampilDiri();
+async function aksiPerangkat(id, aksi) {
+let data = {};
+if (aksi === 'blokir') data = {diblokir: true, online: false};
+if (aksi === 'buka') data = {diblokir: false, paksaKeluar: false};
+if (aksi === 'keluar') data = {paksaKeluar: true, online: false};
+await db.collection('perangkat').doc(id).set(data, {merge: true});
 }
-if (data.diblokir) {
-diblokir = true;
-sessionStorage.clear();
-el('blokir').style.display = 'flex';
+function sembunyikanPerangkat() {
+let x = el('isiPerangkat');
+let sembunyi = x.style.display !== 'none';
+x.style.display = sembunyi ? 'none' : 'block';
+el('sembunyiBtn').textContent = sembunyi ? 'Tembongkeun' : 'Sembunyikan';
 }
-if (data.logoutPaksa) {
-sessionStorage.removeItem('login');
-sessionStorage.removeItem('role');
-el('loginOverlay').style.display = 'flex';
-db.collection('perangkat').doc(deviceId).set({logoutPaksa: false}, {merge: true});
+async function kaluar() {
+await catatPerangkat(false);
+await auth.signOut().catch(function() {});
+location.reload();
 }
+el('logoutBtn').onclick = kaluar;
+el('keluarTamu').onclick = kaluar;
+function pindahPage(nama) {
+document.querySelectorAll('.page').forEach(function(p) {
+p.classList.remove('active');
 });
-checkLogin();
-aturTamu();
+el(nama + 'Page').classList.add('active');
+document.querySelectorAll('.nav button[data-page]').forEach(function(b) {
+b.classList.toggle('active', b.dataset.page === nama);
+});
+let judul = {home: 'Beranda', input: 'Input Surat', list: 'Daftar Surat', admin: 'Profil'};
+el('pageTitle').textContent = judul[nama];
+}
+document.querySelectorAll('.nav button[data-page]').forEach(function(b) {
+b.onclick = function() {
+pindahPage(b.dataset.page);
+};
+});
+el('tanggalAyeuna').textContent = new Date().toLocaleDateString('id-ID', {
+day: 'numeric',
+month: 'long',
+year: 'numeric'
+});
+el('date').value = new Date().toISOString().slice(0, 10);
 setJenis('keluar');
-tampilDiri();
-render();
-catat();
-setInterval(catat, 30000);
-setInterval(renderPerangkat, 30000);
 </script>
 </body>
 </html>
