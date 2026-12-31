@@ -1324,6 +1324,17 @@ el('instansiBeranda').value = dipilihBeranda;
 el('kodeInput').innerHTML = opsi;
 if (localStorage.getItem('kode')) el('kodeInput').value = localStorage.getItem('kode');
 }
+function dengarkanKode() {
+db.collection('kode').onSnapshot(function(snap) {
+kodeData = snap.docs.map(function(d) { return d.data(); });
+renderKode();
+isiKodePilihan();
+isiDropdownPerangkat();
+aturJudul();
+render();
+});
+}
+dengarkanKode();
 async function buatKode() {
 let nama = el('kodeNama').value.trim();
 let kode = el('kodeIsi').value.trim().toUpperCase();
