@@ -1392,8 +1392,8 @@ kodeData.forEach(function(x) {
 h += '<div class="recent"><b>' + esc(x.kode) + '</b><div class="muted">' + esc(x.namaRuangan) + '</div><div class="actions">';
 h += '<button class="btn alt" onclick="lihatKode(\'' + x.kode + '\')">Surat</button>';
 h += '<button class="btn" onclick="bantuInput(\'' + x.kode + '\')">Bantu Input</button>';
-h += '<button class="btn alt" onclick="editInstansi(\'' + x.kode + '\')">✏️ Edit Nama & Kode</button>';
 h += '<button class="btn alt" onclick="toggleKode(\'' + x.kode + '\',' + !x.aktif + ')">' + (x.aktif ? 'Nonaktifkeun' : 'Aktifkeun') + '</button>';
+h += '<button class="btn alt" onclick="editInstansi(\'' + x.kode + '\')">✏️ Edit Nama & Kode</button>';
 h += '<button class="btn red" onclick="hapusKode(\'' + x.kode + '\')">Hapus</button></div></div>';
 });
 el('daftarKode').innerHTML = h || 'Can aya kode.';
