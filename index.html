@@ -1387,14 +1387,6 @@ alert('Kode kabuat: ' + kode);
 }
 let kodeDimuat = false;
 function renderKode() {
-return;
-if (!kodeData.length && !kodeDimuat) {
-kodeDimuat = true;
-db.collection('kode').get().then(function(s) {
-kodeData = s.docs.map(function(d) { return d.data(); });
-renderKode();
-});
-}
 let h = '';
 kodeData.forEach(function(x) {
 h += '<div class="recent"><b>' + esc(x.kode) + '</b><div class="muted">' + esc(x.namaRuangan) + '</div><div class="actions">';
@@ -1587,16 +1579,6 @@ el('onlineTotal').parentElement.style.cursor = 'pointer';
 el('visitorTotal').parentElement.style.cursor = 'pointer';
 el('onlineTotal').parentElement.onclick = function() { lihatPengguna('online'); };
 el('visitorTotal').parentElement.onclick = function() { lihatPengguna('semua'); };
-db.collection('kode').get().then(function(s) {
-let h = '';
-s.docs.forEach(function(d) {
-let x = d.data();
-h += '<div class="recent"><b>' + esc(x.kode) + '</b><div class="muted">' + esc(x.namaRuangan) + '</div><div class="actions">';
-h += '<button class="btn alt" onclick="editInstansi(\'' + x.kode + '\')">✏️ Edit Nama & Kode</button>';
-h += '<button class="btn red" onclick="hapusKode(\'' + x.kode + '\')">Hapus</button></div></div>';
-});
-el('daftarKode').innerHTML = h || 'Can aya kode.';
-}).catch(function(e) { alert('Error: ' + e.message); });
 </script>
 </body>
 </html>
