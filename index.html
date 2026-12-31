@@ -1376,8 +1376,6 @@ await d.ref.update({instansi: namaBaru});
 alert('Instansi tos digentos');
 }
 function renderKode() {
-isiKodePilihan();
-aturJudul();
 let h = '';
 kodeData.forEach(function(x) {
 h += '<div class="recent"><b>' + esc(x.kode) + '</b><div class="muted">' + esc(x.namaRuangan) + '</div><div class="actions">';
@@ -1388,6 +1386,8 @@ h += '<button class="btn alt" onclick="toggleKode(\'' + x.kode + '\',' + !x.akti
 h += '<button class="btn red" onclick="hapusKode(\'' + x.kode + '\')">Hapus</button></div></div>';
 });
 el('daftarKode').innerHTML = h || 'Can aya kode.';
+try { isiKodePilihan(); } catch(e) {}
+try { aturJudul(); } catch(e) {}
 }
 function hitungPengguna() {
 let kode = kodeLingkup();
