@@ -1375,6 +1375,16 @@ await d.ref.update({instansi: namaBaru});
 }
 alert('Instansi tos digentos');
 }
+async function buatKode() {
+let nama = el('kodeNama').value.trim();
+let kode = el('kodeIsi').value.trim().toUpperCase();
+if (!nama || !kode) { alert('Isi heula.'); return; }
+if ((await db.collection('kode').doc(kode).get()).exists) { alert('Kode geus aya.'); return; }
+await db.collection('kode').doc(kode).set({kode: kode, namaRuangan: nama, aktif: true, dibuat: Date.now()});
+el('kodeNama').value = '';
+el('kodeIsi').value = '';
+alert('Kode kabuat: ' + kode);
+}
 function renderKode() {
 let h = '';
 kodeData.forEach(function(x) {
@@ -1568,16 +1578,6 @@ el('onlineTotal').parentElement.style.cursor = 'pointer';
 el('visitorTotal').parentElement.style.cursor = 'pointer';
 el('onlineTotal').parentElement.onclick = function() { lihatPengguna('online'); };
 el('visitorTotal').parentElement.onclick = function() { lihatPengguna('semua'); };
-db.collection('kode').onSnapshot(snap => {
-try {
-kodeData = snap.docs.map(d => d.data());
-alert('Data: ' + kodeData.length);
-renderKode();
-alert('Render beres');
-} catch(e) {
-alert('Error: ' + e.message);
-}
-});
 </script>
 </body>
 </html>
