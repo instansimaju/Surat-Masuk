@@ -1396,6 +1396,7 @@ h += '<button class="btn alt" onclick="toggleKode(\'' + x.kode + '\',' + !x.akti
 h += '<button class="btn red" onclick="hapusKode(\'' + x.kode + '\')">Hapus</button></div></div>';
 });
 el('daftarKode').innerHTML = h || 'Can aya kode.';
+alert('Eusi daftarKode: ' + el('daftarKode').innerHTML.slice(0, 60));
 try { isiKodePilihan(); } catch(e) {}
 try { aturJudul(); } catch(e) {}
 }
