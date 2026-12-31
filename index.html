@@ -1387,6 +1387,7 @@ alert('Kode kabuat: ' + kode);
 }
 let kodeDimuat = false;
 function renderKode() {
+return;
 if (!kodeData.length && !kodeDimuat) {
 kodeDimuat = true;
 db.collection('kode').get().then(function(s) {
