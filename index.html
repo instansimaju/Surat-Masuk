@@ -1347,6 +1347,41 @@ await db.collection('kode').doc(kode).set({aktif: aktif}, {merge: true});
 async function hapusKode(kode) {
 if (confirm('Hapus kode ' + kode + '?')) await db.collection('kode').doc(kode).delete();
 }
+async function editInstansi(kodeLama) {
+let x = kodeData.find(function(y) { return y.kode === kodeLama; });
+let namaBaru = prompt('Nami instansi:', x ? x.namaRuangan : '');
+if (!namaBaru || !namaBaru.trim()) return;
+namaBaru = namaBaru.trim();
+let kodeBaru = prompt('Kode instansi:', kodeLama);
+if (!kodeBaru || !kodeBaru.trim()) return;
+kodeBaru = kodeBaru.trim().toUpperCase().replace(/\s+/g, '');
+if (kodeBaru !== kodeLama) {
+let cek = await db.collection('kode').doc(kodeBaru).get();
+if (cek.exists) return alert('Kode eta tos dianggo');
+if (!confirm('Gentos kode ' + kodeLama + ' janten ' + kodeBaru + '?')) return;
+await db.collection('kode').doc(kodeBaru).set({namaRuangan: namaBaru});
+let koleksi = ['akun', 'perangkat', 'surat'];
+for (let i = 0; i < koleksi.length; i++) {
+let snap = await db.collection(koleksi[i]).where('kode', '==', kodeLama).get();
+for (let d of snap.docs) {
+await d.ref.update({kode: kodeBaru});
+}
+}
+await db.collection('kode').doc(kodeLama).delete();
+if (localStorage.getItem('kode') === kodeLama) localStorage.setItem('kode', kodeBaru);
+} else {
+await db.collection('kode').doc(kodeLama).update({namaRuangan: namaBaru});
+}
+let snapAkun = await db.collection('akun').where('kode', '==', kodeBaru).get();
+for (let d of snapAkun.docs) {
+await d.ref.update({instansi: namaBaru, namaRuangan: namaBaru});
+}
+let snapPerangkat = await db.collection('perangkat').where('kode', '==', kodeBaru).get();
+for (let d of snapPerangkat.docs) {
+await d.ref.update({instansi: namaBaru});
+}
+alert('Instansi tos digentos');
+}
 function renderKode() {
 isiKodePilihan();
 aturJudul();
@@ -1355,6 +1390,7 @@ kodeData.forEach(function(x) {
 h += '<div class="recent"><b>' + esc(x.kode) + '</b><div class="muted">' + esc(x.namaRuangan) + '</div><div class="actions">';
 h += '<button class="btn alt" onclick="lihatKode(\'' + x.kode + '\')">Surat</button>';
 h += '<button class="btn" onclick="bantuInput(\'' + x.kode + '\')">Bantu Input</button>';
+h += '<button class="btn alt" onclick="editInstansi(\'' + x.kode + '\')">✏️ Edit Nama & Kode</button>';
 h += '<button class="btn alt" onclick="toggleKode(\'' + x.kode + '\',' + !x.aktif + ')">' + (x.aktif ? 'Nonaktifkeun' : 'Aktifkeun') + '</button>';
 h += '<button class="btn red" onclick="hapusKode(\'' + x.kode + '\')">Hapus</button></div></div>';
 });
