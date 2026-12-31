@@ -1341,7 +1341,8 @@ async function hapusKode(kode) {
 if (confirm('Hapus kode ' + kode + '?')) await db.collection('kode').doc(kode).delete();
 }
 async function editInstansi(kodeLama) {
-let x = kodeData.find(function(y) { return y.kode === kodeLama; });
+let docLama = await db.collection('kode').doc(kodeLama).get();
+let x = docLama.exists ? docLama.data() : null;
 let namaBaru = prompt('Nami instansi:', x ? x.namaRuangan : '');
 if (!namaBaru || !namaBaru.trim()) return;
 namaBaru = namaBaru.trim();
