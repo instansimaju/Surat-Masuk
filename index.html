@@ -1385,7 +1385,15 @@ el('kodeNama').value = '';
 el('kodeIsi').value = '';
 alert('Kode kabuat: ' + kode);
 }
+let kodeDimuat = false;
 function renderKode() {
+if (!kodeData.length && !kodeDimuat) {
+kodeDimuat = true;
+db.collection('kode').get().then(function(s) {
+kodeData = s.docs.map(function(d) { return d.data(); });
+renderKode();
+});
+}
 let h = '';
 kodeData.forEach(function(x) {
 h += '<div class="recent"><b>' + esc(x.kode) + '</b><div class="muted">' + esc(x.namaRuangan) + '</div><div class="actions">';
@@ -1396,7 +1404,6 @@ h += '<button class="btn alt" onclick="toggleKode(\'' + x.kode + '\',' + !x.akti
 h += '<button class="btn red" onclick="hapusKode(\'' + x.kode + '\')">Hapus</button></div></div>';
 });
 el('daftarKode').innerHTML = h || 'Can aya kode.';
-alert('Eusi daftarKode: ' + el('daftarKode').innerHTML.slice(0, 60));
 try { isiKodePilihan(); } catch(e) {}
 try { aturJudul(); } catch(e) {}
 }
