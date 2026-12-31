@@ -89,6 +89,22 @@ text-shadow:
 31px 58px #fff,84px 19px #bbf7d0,137px 112px #fff,191px 76px #fff,244px 154px #bbf7d0,298px 43px #fff,351px 131px #fff,405px 91px #bbf7d0,458px 168px #fff,512px 64px #fff,565px 142px #bbf7d0,619px 28px #fff,672px 119px #fff,726px 83px #bbf7d0,779px 176px #fff,833px 52px #fff,886px 137px #bbf7d0,940px 98px #fff,993px 161px #fff,1047px 37px #bbf7d0,1100px 124px #fff,1154px 71px #fff,1207px 149px #bbf7d0,1261px 46px #fff,1314px 133px #fff,1368px 88px #bbf7d0,1421px 157px #fff!important;
 animation:kedip2 2.3s ease-in-out infinite alternate-reverse!important;
 }
+@media print{
+table{
+width:100%!important;
+table-layout:fixed!important;
+}
+th:nth-child(1),td:nth-child(1){
+width:38px!important;
+min-width:38px!important;
+white-space:nowrap!important;
+text-align:center!important;
+}
+th:nth-child(2),td:nth-child(2){width:22%!important}
+th:nth-child(3),td:nth-child(3){width:14%!important}
+th:nth-child(4),td:nth-child(4){width:27%!important}
+th:nth-child(5),td:nth-child(5){width:auto!important}
+}
 .overlay::before,.overlay::after{
 transform:scale(.7,3.6)!important;
 transform-origin:top left!important;
