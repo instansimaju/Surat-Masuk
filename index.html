@@ -29,17 +29,31 @@ padding: 14px;
 position: relative;
 overflow: hidden;
 }
-.top::before, side::before, .overlay::before {
-content: "✦   ✧    ✦     ✧   ✦    ✧\A  ✧    ✦    ✧     ✦    ✧\A    ✦     ✧    ✦    ✧   ✦\A ✧    ✦     ✧   ✦     ✧\A   ✦    ✧     ✦     ✧    ✦\A     ✧     ✦    ✧    ✦   ✧\A  ✦     ✧    ✦     ✧    ✦\A    ✧    ✦     ✧   ✦    ✧\A ✦    ✧     ✦    ✧     ✦\A   ✧     ✦    ✧     ✦   ✧\A     ✦    ✧    ✦    ✧   ✦\A  ✧    ✦     ✧    ✦     ✧";
-white-space: pre;
-position: absolute;
-inset: 8px;
-color: white;
-font-size: 14px;
-line-height: 2.2;
-text-shadow: 0 0 8px #ffffff, 0 0 18px #4ade80, 0 0 30px #22c55e;
-animation: kedip 1.6s ease-in-out infinite alternate;
-pointer-events: none;
+.top::before,.side::before,.overlay::before{
+content:"✦ ✧ ✦ ✧ ✦ ✧ ✦ ✧ ✦ ✧ ✦ ✧ ✦ ✧ ✦ ✧ ✦ ✧ ✦ ✧ ✦ ✧ ✦ ✧ ✦ ✧ ✦ ✧ ✦ ✧ ✦ ✧ ✦ ✧ ✦ ✧ ✦ ✧ ✦ ✧ ✦ ✧ ✦ ✧"!important;
+position:absolute!important;
+inset:-10px!important;
+z-index:0!important;
+color:white!important;
+font-size:15px!important;
+letter-spacing:34px!important;
+line-height:2.6!important;
+text-shadow:0 0 8px #ffffff,0 0 16px #4ade80!important;
+animation:kedip 1.6s ease-in-out infinite alternate;
+pointer-events:none!important;
+}
+.top::after,.side::after,.overlay::after{
+content:"✧ ✦ ✧ ✦ ✧ ✦ ✧ ✦ ✧ ✦ ✧ ✦ ✧ ✦ ✧ ✦ ✧ ✦ ✧ ✦ ✧ ✦ ✧ ✦ ✧ ✦ ✧ ✦ ✧ ✦ ✧ ✦ ✧ ✦ ✧ ✦ ✧ ✦ ✧ ✦"!important;
+position:absolute!important;
+inset:14px -20px -10px 26px!important;
+z-index:0!important;
+color:#bbf7d0!important;
+font-size:11px!important;
+letter-spacing:51px!important;
+line-height:3.4!important;
+text-shadow:0 0 6px #ffffff,0 0 12px #22c55e!important;
+animation:kedip 2.3s ease-in-out infinite alternate-reverse;
+pointer-events:none!important;
 }
 .top > *, side > *, .overlay > * {
 position: relative;
@@ -367,17 +381,30 @@ overflow: hidden !important;
 background: linear-gradient(160deg, #16a34a, #062b12) !important;
 color: white !important;
 }
-.top::before,.side::before,.overlay::before{
-content:"✦ ✧ ✦ ✧ ✦ ✧ ✦ ✧ ✦ ✧ ✦ ✧ ✦ ✧ ✦ ✧ ✦ ✧ ✦ ✧ ✦ ✧ ✦ ✧ ✦ ✧ ✦ ✧ ✦ ✧ ✦ ✧ ✦ ✧ ✦ ✧ ✦ ✧ ✦ ✧ ✦ ✧ ✦ ✧ ✦ ✧ ✦ ✧ ✦ ✧ ✦ ✧ ✦ ✧ ✦ ✧ ✦ ✧ ✦ ✧ ✦ ✧ ✦ ✧ ✦ ✧ ✦ ✧ ✦ ✧ ✦ ✧ ✦ ✧ ✦ ✧ ✦ ✧ ✦ ✧ ✦ ✧ ✦ ✧"!important;
+..top::before,.side::before,.overlay::before{
+content:"✦ ✧ ✦ ✧ ✦ ✧ ✦ ✧ ✦ ✧ ✦ ✧ ✦ ✧ ✦ ✧ ✦ ✧ ✦ ✧ ✦ ✧ ✦ ✧ ✦ ✧ ✦ ✧ ✦ ✧ ✦ ✧ ✦ ✧ ✦ ✧ ✦ ✧ ✦ ✧ ✦ ✧ ✦ ✧"!important;
 position:absolute!important;
-inset:0!important;
+inset:-10px!important;
 z-index:0!important;
 color:white!important;
 font-size:15px!important;
-letter-spacing:22px!important;
-line-height:2.1!important;
+letter-spacing:34px!important;
+line-height:2.6!important;
 text-shadow:0 0 8px #ffffff,0 0 16px #4ade80!important;
 animation:kedip 1.6s ease-in-out infinite alternate;
+pointer-events:none!important;
+}
+.top::after,.side::after,.overlay::after{
+content:"✧ ✦ ✧ ✦ ✧ ✦ ✧ ✦ ✧ ✦ ✧ ✦ ✧ ✦ ✧ ✦ ✧ ✦ ✧ ✦ ✧ ✦ ✧ ✦ ✧ ✦ ✧ ✦ ✧ ✦ ✧ ✦ ✧ ✦ ✧ ✦ ✧ ✦ ✧ ✦"!important;
+position:absolute!important;
+inset:14px -20px -10px 26px!important;
+z-index:0!important;
+color:#bbf7d0!important;
+font-size:11px!important;
+letter-spacing:51px!important;
+line-height:3.4!important;
+text-shadow:0 0 6px #ffffff,0 0 12px #22c55e!important;
+animation:kedip 2.3s ease-in-out infinite alternate-reverse;
 pointer-events:none!important;
 }
 .top>*,.side>*,.overlay>*{
