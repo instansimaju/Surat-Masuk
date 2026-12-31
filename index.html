@@ -1256,6 +1256,23 @@ isi += '<tr>' +
 '<td>' + td[4].textContent + '</td>' +
 '</tr>';
 });
+function cetakBulan() {
+let b = el('bulan').value;
+if (!b) return alert('Pilih bulan heula');
+let j = daftar;
+let baris = el('tbody').querySelectorAll('tr');
+let isi = '';
+baris.forEach(function(tr) {
+let td = tr.querySelectorAll('td');
+if (td.length < 5) return;
+isi += '<tr>' +
+'<td>' + td[0].textContent + '</td>' +
+'<td>' + td[1].textContent + '</td>' +
+'<td>' + td[2].textContent + '</td>' +
+'<td>' + td[3].textContent + '</td>' +
+'<td>' + td[4].textContent + '</td>' +
+'</tr>';
+});
 let ngaranBulan = new Date(b + '-01').toLocaleDateString('id-ID', {month: 'long', year: 'numeric'});
 let judul = 'Daftar Surat ' + (j === 'masuk' ? 'Masuk' : 'Keluar');
 let kolomOrang = j === 'keluar' ? 'Tujuan' : 'Pengirim';
