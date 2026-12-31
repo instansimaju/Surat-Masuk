@@ -1359,8 +1359,8 @@ if (kodeBaru !== kodeLama) {
 let cek = await db.collection('kode').doc(kodeBaru).get();
 if (cek.exists) return alert('Kode eta tos dianggo');
 if (!confirm('Gentos kode ' + kodeLama + ' janten ' + kodeBaru + '?')) return;
-await db.collection('kode').doc(kodeBaru).set({namaRuangan: namaBaru});
-let koleksi = ['akun', 'perangkat', 'surat'];
+await db.collection('kode').doc(kodeBaru).set({kode: kodeBaru, namaRuangan: namaBaru, aktif: true, dibuat: Date.now()});
+let koleksi = ['akun', 'perangkat', 'suratMasuk', 'suratKeluar'];
 for (let i = 0; i < koleksi.length; i++) {
 let snap = await db.collection(koleksi[i]).where('kode', '==', kodeLama).get();
 for (let d of snap.docs) {
