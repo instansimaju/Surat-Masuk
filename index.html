@@ -1204,6 +1204,7 @@ h += '</td></tr>';
 });
 el('tbody').innerHTML = h;
 }
+
 function cetakBulan() {
 let b = el('bulan').value;
 if (!b) return alert('Pilih bulan heula');
@@ -1222,21 +1223,31 @@ isi += '<tr>' +
 '</tr>';
 });
 let ngaranBulan = new Date(b + '-01').toLocaleDateString('id-ID', {month: 'long', year: 'numeric'});
-let judul = 'Daftar Surat ' + (j === 'masuk' ? 'Masuk' : 'Keluar') + ' ' + ngaranBulan;
+let judul = 'Daftar Surat ' + (j === 'masuk' ? 'Masuk' : 'Keluar');
 let kolomOrang = j === 'keluar' ? 'Tujuan' : 'Pengirim';
+let kodeCetak = isAdmin() ? el('filterKode').value : localStorage.getItem('kode') || '';
+let namaInstansi = kodeCetak ? namaRuangan(kodeCetak) : (getDiri() ? getDiri().instansi : '');
+let kepala = akunData.find(function(x) {
+return x.jabatan === 'Kepala' && (!kodeCetak || x.kode === kodeCetak);
+});
+let namaKepala = kepala ? kepala.nama : 'Nama Kepala Instansi';
 let w = window.open('', '_blank');
 w.document.write(
 '<html><head><title>' + judul + '</title>' +
 '<style>' +
 'body{font-family:Arial;padding:20px}' +
 'h2{text-align:center;margin-bottom:20px}' +
+'h2 span{font-size:16px;font-weight:normal}' +
 'table{width:100%;border-collapse:collapse;table-layout:fixed}' +
 'th,td{border:1px solid #333;padding:8px;text-align:left;font-size:13px;word-wrap:break-word}' +
 'th{background:#e8eef5;text-align:center}' +
 'th:first-child,td:first-child{text-align:center}' +
 'th:nth-child(3),td:nth-child(3){text-align:center}' +
+'.ttd{width:260px;margin:30px 0 0 auto;font-size:13px}' +
+'.ttd p{margin:4px 0}' +
+'.namaKepala{margin-top:70px;font-weight:bold;text-decoration:underline}' +
 '</style></head><body>' +
-'<h2>' + judul + '</h2>' +
+'<h2>' + judul + '<br><span>' + esc(namaInstansi) + '</span></h2>' +
 '<table><colgroup>' +
 '<col style="width:42px">' +
 '<col style="width:20%">' +
@@ -1251,6 +1262,11 @@ w.document.write(
 '<th>Perihal</th>' +
 '</tr></thead>' +
 '<tbody>' + isi + '</tbody></table>' +
+'<div class="ttd">' +
+'<p>........, ' + ngaranBulan + '</p>' +
+'<p>Kepala ' + esc(namaInstansi) + '</p>' +
+'<p class="namaKepala">' + esc(namaKepala) + '</p>' +
+'</div>' +
 '</body></html>'
 );
 w.document.close();
