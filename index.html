@@ -1324,25 +1324,7 @@ el('instansiBeranda').value = dipilihBeranda;
 el('kodeInput').innerHTML = opsi;
 if (localStorage.getItem('kode')) el('kodeInput').value = localStorage.getItem('kode');
 }
-function dengarkanKode() {
-db.collection('kode').onSnapshot(function(snap) {
-kodeData = snap.docs.map(function(d) { return d.data(); });
-renderKode();
-isiKodePilihan();
-isiDropdownPerangkat();
-aturJudul();
-render();
-});
-}
-dengarkanKode();
-async function buatKode() {
-let nama = el('kodeNama').value.trim();
-let kode = el('kodeIsi').value.trim().toUpperCase();
-if (!nama || !kode) { alert('Isi heula.'); return; }
-if ((await db.collection('kode').doc(kode).get()).exists) { alert('Kode geus aya.'); return; }
-await db.collection('kode').doc(kode).set({kode: kode, namaRuangan: nama, aktif: true, dibuat: Date.now()});
-alert('Kode kabuat: ' + kode);
-}
+
 function lihatKode(kode) {
 el('filterKode').value = kode;
 showPage('list');
@@ -1586,6 +1568,7 @@ el('onlineTotal').parentElement.style.cursor = 'pointer';
 el('visitorTotal').parentElement.style.cursor = 'pointer';
 el('onlineTotal').parentElement.onclick = function() { lihatPengguna('online'); };
 el('visitorTotal').parentElement.onclick = function() { lihatPengguna('semua'); };
+  
 </script>
 </body>
 </html>
