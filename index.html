@@ -1568,7 +1568,14 @@ el('onlineTotal').parentElement.style.cursor = 'pointer';
 el('visitorTotal').parentElement.style.cursor = 'pointer';
 el('onlineTotal').parentElement.onclick = function() { lihatPengguna('online'); };
 el('visitorTotal').parentElement.onclick = function() { lihatPengguna('semua'); };
-  
+db.collection('kode').onSnapshot(snap => {
+alert('Kode asup: ' + snap.size);
+kodeData = snap.docs.map(d => d.data());
+renderKode();
+isiKodePilihan();
+aturJudul();
+render();
+});
 </script>
 </body>
 </html>
