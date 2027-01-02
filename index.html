@@ -1210,11 +1210,14 @@ if (!b) return alert('Pilih bulan heula');
 let j = daftar;
 let baris = el('tbody').querySelectorAll('tr');
 let isi = '';
+let no = 0;
 baris.forEach(function(tr) {
 let td = tr.querySelectorAll('td');
 if (td.length < 5) return;
+if (!td[2].textContent.trim().startsWith(b)) return;
+no++;
 isi += '<tr>' +
-'<td>' + td[0].textContent + '</td>' +
+'<td>' + no + '</td>' +
 '<td>' + td[1].textContent + '</td>' +
 '<td>' + td[2].textContent + '</td>' +
 '<td>' + td[3].textContent + '</td>' +
