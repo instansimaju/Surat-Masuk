@@ -674,7 +674,7 @@ color:#172033!important;
 </table>
 </div>
 <div class="actions">
-<input type="month" id="bulan" style="width:auto">
+<input type="month" id="bulan" style="width:auto" onchange="saringBulan()">
 <button class="btn" onclick="cetakBulan()">Cetak</button>
 </div>
 </div>
@@ -1203,6 +1203,14 @@ if (!tamu) h += '<button class="btn alt" onclick="editSurat(\'' + x.id + '\')">E
 h += '</td></tr>';
 });
 el('tbody').innerHTML = h;
+}
+function saringBulan() {
+let b = el('bulan').value;
+document.querySelectorAll('#tbody tr').forEach(function(tr) {
+let td = tr.querySelectorAll('td');
+if (td.length < 5) return;
+tr.style.display = (!b || td[2].textContent.trim().startsWith(b)) ? '' : 'none';
+});
 }
 async function cetakBulan() {
 let b = el('bulan').value;
